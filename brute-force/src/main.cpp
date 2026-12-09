@@ -66,9 +66,17 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     const u32 y = (a[0] - c[0]) * slope + c[1];
     yacsl::debug::log_info("y: {}", y);
     if (a[1] > b[1]) {
-      return y > b[1] && y < a[1];
+      if (c[0] > d[0]) {
+        return y > b[1] && y < a[1] && d[0] < a[0] && c[0] > a[0];
+      } else {
+        return y > b[1] && y < a[1] && c[0] > a[0] && d[0] < a[0];
+      }
     } else {
-      return y > a[1] && y < b[1];
+      if (c[0] > d[0]) {
+        return y > a[1] && y < b[1] && d[0] < a[0] && c[0] > a[0];
+      } else {
+        return y > a[1] && y < b[1] && c[0] > a[0] && d[0] < a[0];
+      }
     }
   } else if (c[0] == d[0]) {
     const u32x2 diff = b - a;
@@ -76,9 +84,17 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     const u32 y = (c[0] - a[0]) * slope + a[1];
     yacsl::debug::log_info("y: {}", y);
     if (c[1] > d[1]) {
-      return y > d[1] && y < c[1];
+      if (a[0] > b[0]) {
+        return y > d[1] && y < c[1] && b[0] < c[0] && b[0] > b[0];
+      } else {
+        return y > d[1] && y < c[1] && a[0] < c[0] && b[0] > c[0];
+      }
     } else {
-      return y > c[1] && y < d[1];
+      if (a[0] > b[0]) {
+        return y > c[1] && y < a[1] && b[0] < c[0] && b[0] > b[0];
+      } else {
+        return y > c[1] && y < a[1] && a[0] < c[0] && b[0] > c[0];
+      }
     }
   }
 
@@ -122,8 +138,9 @@ void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
 }
 
 bool lines_cross(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
+  yacsl::debug::log_info("[{}, {}] and [{}, {}]", a, b, c, d);
   bool ret = lines_cross_impl(a, b, c, d);
-  yacsl::debug::log_info("[{}, {}] and [{}, {}]: {}", a, b, c, d, ret);
+  yacsl::debug::log_info("returned {}", ret);
   draw_points(a, b, c, d);
   return ret;
 }
