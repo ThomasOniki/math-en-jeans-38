@@ -64,7 +64,7 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     const u32x2 diff = d - c;
     const u32 slope = diff[1] * UNIT / diff[0];
     const u32 y = (a[0] - c[0]) * slope + c[1];
-    yacsl::debug::log_info("y: {}", y);
+    yacsl::debug::log_trace2("y: {}", y);
     if (a[1] > b[1]) {
       if (c[0] > d[0]) {
         return y > b[1] && y < a[1] && d[0] < a[0] && c[0] > a[0];
@@ -82,7 +82,7 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     const u32x2 diff = b - a;
     const u32 slope = diff[1] * UNIT / diff[0];
     const u32 y = (c[0] - a[0]) * slope + a[1];
-    yacsl::debug::log_info("y: {}", y);
+    yacsl::debug::log_trace2("y: {}", y);
     if (c[1] > d[1]) {
       if (a[0] > b[0]) {
         return y > d[1] && y < c[1] && b[0] < c[0] && b[0] > b[0];
@@ -116,11 +116,12 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
 
   const u32 x =
       (slope_ab * a[0] - a[1] - slope_cd * c[0] + c[1]) / (slope_ab + slope_cd);
-  yacsl::debug::log_info("x: {}", x);
+  yacsl::debug::log_trace2("x: {}", x);
   return x > a[0] && x < b[0] && x > c[0] && x < d[0];
 }
 
-void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
+void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d,
+                 yacsl::debug::Logger::Level lvl) {
   constexpr u32 size = RANGE + OFFSET * 2;
   StackArray<char, size * size> buf;
   for (char &chr : buf) {
@@ -133,15 +134,15 @@ void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
   buf[b[0] + b[1] * size] = 'B';
   buf[c[0] + c[1] * size] = 'C';
   buf[d[0] + d[1] * size] = 'D';
-  yacsl::debug::log_info("POINTS:\n{}",
-                         yacsl::ranges::StringView(buf.data(), buf.len()));
+  yacsl::debug::log(lvl, "POINTS:\n{}",
+                    yacsl::ranges::StringView(buf.data(), buf.len()));
 }
 
 bool lines_cross(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
-  yacsl::debug::log_info("[{}, {}] and [{}, {}]", a, b, c, d);
+  yacsl::debug::log_trace2("[{}, {}] and [{}, {}]", a, b, c, d);
   bool ret = lines_cross_impl(a, b, c, d);
-  yacsl::debug::log_info("returned {}", ret);
-  draw_points(a, b, c, d);
+  yacsl::debug::log_trace2("returned {}", ret);
+  draw_points(a, b, c, d, yacsl::debug::Logger::Level::Trace2);
   return ret;
 }
 
@@ -225,8 +226,15 @@ void main(yacsl::math::Vec3<u32> tid) {
       }
       out.size = max(max_x - min_x, max_y - min_y);
       if (out.size < best_out.size) {
-        yacsl::debug::log_info("x: [{},{}], y: [{},{}]", min_x, max_x, min_y,
-                               max_y);
+        yacsl::debug::log_trace1("x: [{},{}], y: [{},{}], size: {}", min_x,
+                                 max_x, min_y, max_y, out.size);
+        cpu::draw_points({min_x, min_y}, {min_x, min_y}, {max_x, max_y},
+                         {max_x, max_y}, yacsl::debug::Logger::Level::Trace1);
+        for (auto const &sq : out.squares) {
+          auto corners = cpu::corners(sq);
+          cpu::draw_points(corners[0], corners[1], corners[2], corners[3],
+                           yacsl::debug::Logger::Level::Trace1);
+        }
         best_out = out;
       }
     }
@@ -256,6 +264,8 @@ void main(yacsl::math::Vec3<u32> tid) {
 
   const u32 flat_tid = tid[0] + tid[1] * THREAD_COUNT_X +
                        tid[2] * THREAD_COUNT_X * THREAD_COUNT_Y;
+
+  yacsl::debug::log_debug("best sizes[{}]: {}", flat_tid, best_out.size);
 
   outputs[flat_tid] = best_out;
 }
@@ -306,7 +316,7 @@ static Output best_output() {
   //
   // Output best_out = outputs[0];
   // for (auto const &out : outputs) {
-  //   yacsl::debug::log_info("size: {}", out.size);
+  //   yacsl::debug::log_debug("size: {}", out.size);
   //   if (out.size < best_out.size) {
   //     best_out = out;
   //   }
@@ -322,7 +332,7 @@ static Output best_output() {
 
   Output best_out = cpu::outputs[0];
   for (auto const &out : cpu::outputs) {
-    yacsl::debug::log_info("size: {}", out.size);
+    yacsl::debug::log_debug("size: {}", out.size);
     if (out.size < best_out.size) {
       best_out = out;
     }
@@ -346,7 +356,7 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
     pos -= {OFFSET, OFFSET};
     pos /= (RANGE + OFFSET);
     auto edge = Vec2<f32>(EDGES[squares[idx].angle]) / (RANGE + OFFSET);
-    yacsl::debug::log_info("pos: {}, edge: {}", pos, edge);
+    yacsl::debug::log_debug("pos: {}, edge: {}", pos, edge);
 
     Vec2<f32> edge2 = {-edge[1], edge[0]};
     vertices[idx * 4 + 0].pos = pos;
@@ -438,7 +448,7 @@ int main() {
   auto state_init = vulkan_renderer::StateInitializer();
 
   Output output = best_output();
-  yacsl::debug::log_info("best size: {}", output.size);
+  yacsl::debug::log_debug("best size: {}", output.size);
 
   draw_squares({output.squares, SQUARE_COUNT});
 }
