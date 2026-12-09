@@ -322,9 +322,9 @@ static Output best_output() {
   //   }
   // }
 
-  for (u32 z = 0; z < DISPATCH_SIZE_Z; ++z) {
-    for (u32 y = 0; y < DISPATCH_SIZE_Y; ++y) {
-      for (u32 x = 0; x < DISPATCH_SIZE_X; ++x) {
+  for (u32 z = 0; z < THREAD_COUNT_Z; ++z) {
+    for (u32 y = 0; y < THREAD_COUNT_X; ++y) {
+      for (u32 x = 0; x < THREAD_COUNT_Y; ++x) {
         cpu::main({x, y, z});
       }
     }
