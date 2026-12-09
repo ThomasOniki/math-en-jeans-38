@@ -52,6 +52,8 @@ yacsl::debug::Logger::Level DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace2;
 
 bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   if (a[0] == b[0] && c[0] == d[0]) {
+    yacsl::debug::log(DBG_LOG_LEVEL, "a.y: {}, b.y: {}, c.y: {}, d.y: {}", a[1],
+                      b[1], c[1], d[1]);
     if (a[1] > b[1]) {
       i32x2 tmp = a;
       a = b;
@@ -62,7 +64,9 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
       c = d;
       d = tmp;
     }
-    return b[1] < c[1] && a[1] > d[1];
+    yacsl::debug::log(DBG_LOG_LEVEL, "a.y: {}, b.y: {}, c.y: {}, d.y: {}", a[1],
+                      b[1], c[1], d[1]);
+    return a[1] < d[1] && b[1] > c[1];
   } else if (a[0] == b[0]) {
     const i32x2 diff = d - c;
     const i32 slope = diff[1] * UNIT / diff[0];
