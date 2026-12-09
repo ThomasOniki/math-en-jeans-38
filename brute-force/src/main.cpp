@@ -63,7 +63,8 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
   } else if (a[0] == b[0]) {
     const u32x2 diff = d - c;
     const u32 slope = diff[1] * UNIT / diff[0];
-    const u32 y = (a[0] - c[0]) * slope - c[1];
+    const u32 y = (a[0] - c[0]) * slope + c[1];
+    yacsl::debug::log_info("y: {}", y);
     if (a[1] > b[1]) {
       return y < b[1] || y > a[1];
     } else {
@@ -72,7 +73,8 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
   } else if (c[0] == d[0]) {
     const u32x2 diff = b - a;
     const u32 slope = diff[1] * UNIT / diff[0];
-    const u32 y = (c[0] - a[0]) * slope - a[1];
+    const u32 y = (c[0] - a[0]) * slope + a[1];
+    yacsl::debug::log_info("y: {}", y);
     if (c[1] > d[1]) {
       return y < d[1] || y > c[1];
     } else {
