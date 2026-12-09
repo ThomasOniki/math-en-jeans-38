@@ -19,13 +19,14 @@
 #include <vulkan/vulkan_core.h>
 
 using yacsl::containers::StackArray, vulkan_renderer::GPUBuffer,
-    vulkan_renderer::BindGroup, yacsl::u32, yacsl::math::Vec2;
+    vulkan_renderer::BindGroup, yacsl::u32, yacsl::i32, yacsl::math::Vec2;
 
 using u32x2 = Vec2<u32>;
+using i32x2 = Vec2<i32>;
 #include "constants.inl"
 
 struct Square {
-  alignas(8) u32x2 pos;
+  alignas(8) i32x2 pos;
   alignas(4) u32 angle;
 };
 
@@ -35,9 +36,9 @@ struct Output {
 };
 
 namespace cpu {
-StackArray<u32x2, 4> corners(Square square) {
-  u32x2 edge1 = EDGES[square.angle];
-  u32x2 edge2 = {-edge1[1], edge1[0]};
+StackArray<i32x2, 4> corners(Square square) {
+  i32x2 edge1 = EDGES[square.angle];
+  i32x2 edge2 = {-edge1[1], edge1[0]};
 
   return {
       square.pos,
@@ -47,24 +48,26 @@ StackArray<u32x2, 4> corners(Square square) {
   };
 }
 
-bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
+yacsl::debug::Logger::Level DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace2;
+
+bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   if (a[0] == b[0] && c[0] == d[0]) {
     if (a[1] > b[1]) {
-      u32x2 tmp = a;
+      i32x2 tmp = a;
       a = b;
       b = tmp;
     }
     if (c[1] > d[1]) {
-      u32x2 tmp = c;
+      i32x2 tmp = c;
       c = d;
       d = tmp;
     }
     return b[1] < c[1] && a[1] > d[1];
   } else if (a[0] == b[0]) {
-    const u32x2 diff = d - c;
-    const u32 slope = diff[1] * UNIT / diff[0];
-    const u32 y = (a[0] - c[0]) * slope + c[1];
-    yacsl::debug::log_trace2("y: {}", y);
+    const i32x2 diff = d - c;
+    const i32 slope = diff[1] * UNIT / diff[0];
+    const i32 y = (a[0] - c[0]) * slope + c[1];
+    yacsl::debug::log(DBG_LOG_LEVEL, "y: {}", y);
     if (a[1] > b[1]) {
       if (c[0] > d[0]) {
         return y > b[1] && y < a[1] && d[0] < a[0] && c[0] > a[0];
@@ -79,10 +82,10 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
       }
     }
   } else if (c[0] == d[0]) {
-    const u32x2 diff = b - a;
-    const u32 slope = diff[1] * UNIT / diff[0];
-    const u32 y = (c[0] - a[0]) * slope + a[1];
-    yacsl::debug::log_trace2("y: {}", y);
+    const i32x2 diff = b - a;
+    const i32 slope = diff[1] * UNIT / diff[0];
+    const i32 y = (c[0] - a[0]) * slope + a[1];
+    yacsl::debug::log(DBG_LOG_LEVEL, "y: {}", y);
     if (c[1] > d[1]) {
       if (a[0] > b[0]) {
         return y > d[1] && y < c[1] && b[0] < c[0] && b[0] > b[0];
@@ -99,30 +102,30 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
   }
 
   if (a[0] > b[0]) {
-    u32x2 tmp = a;
+    i32x2 tmp = a;
     a = b;
     b = tmp;
   }
   if (c[0] > d[0]) {
-    u32x2 tmp = c;
+    i32x2 tmp = c;
     c = d;
     d = tmp;
   }
 
-  const u32x2 diff_ab = b - a;
-  const u32x2 diff_cd = d - c;
-  const u32 slope_ab = diff_ab[1] * UNIT / diff_ab[0];
-  const u32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
+  const i32x2 diff_ab = b - a;
+  const i32x2 diff_cd = d - c;
+  const i32 slope_ab = diff_ab[1] * UNIT / diff_ab[0];
+  const i32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
 
-  const u32 x =
+  const i32 x =
       (slope_ab * a[0] - a[1] - slope_cd * c[0] + c[1]) / (slope_ab + slope_cd);
-  yacsl::debug::log_trace2("x: {}", x);
+  yacsl::debug::log(DBG_LOG_LEVEL, "x: {}", x);
   return x > a[0] && x < b[0] && x > c[0] && x < d[0];
 }
 
-void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d,
-                 yacsl::debug::Logger::Level lvl) {
-  constexpr u32 size = RANGE + OFFSET * 2;
+void draw_points(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
+  constexpr i32 offset = HALF_RANGE + UNIT;
+  constexpr i32 size = 2 * offset;
   StackArray<char, size * size> buf;
   for (char &chr : buf) {
     chr = '.';
@@ -130,20 +133,56 @@ void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d,
   for (u32 i = size - 1; i < buf.len(); i += size) {
     buf[i] = '\n';
   }
-  buf[a[0] + a[1] * size] = 'A';
-  buf[b[0] + b[1] * size] = 'B';
-  buf[c[0] + c[1] * size] = 'C';
-  buf[d[0] + d[1] * size] = 'D';
-  yacsl::debug::log(lvl, "POINTS:\n{}",
+  buf[static_cast<u32>((a[0] + offset) + (a[1] + offset) * size)] = 'A';
+  buf[static_cast<u32>((b[0] + offset) + (b[1] + offset) * size)] = 'B';
+  buf[static_cast<u32>((c[0] + offset) + (c[1] + offset) * size)] = 'C';
+  buf[static_cast<u32>((d[0] + offset) + (d[1] + offset) * size)] = 'D';
+  yacsl::debug::log(DBG_LOG_LEVEL, "POINTS:\n{}",
                     yacsl::ranges::StringView(buf.data(), buf.len()));
 }
 
-bool lines_cross(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
-  yacsl::debug::log_trace2("[{}, {}] and [{}, {}]", a, b, c, d);
+bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
+  yacsl::debug::log(DBG_LOG_LEVEL, "[{}, {}] and [{}, {}]", a, b, c, d);
   bool ret = lines_cross_impl(a, b, c, d);
-  yacsl::debug::log_trace2("returned {}", ret);
-  draw_points(a, b, c, d, yacsl::debug::Logger::Level::Trace2);
+  yacsl::debug::log(DBG_LOG_LEVEL, "returned {}", ret);
+  draw_points(a, b, c, d);
   return ret;
+}
+
+bool check_collisions(yacsl::ranges::Slice<Square const> squares) noexcept {
+  for (u32 i = 0; i < SQUARE_COUNT - 1; ++i) {
+    for (u32 j = i + 1; j < SQUARE_COUNT; ++j) {
+      StackArray<i32x2, 4> corners0 = corners(squares[i]);
+      StackArray<i32x2, 4> corners1 = corners(squares[j]);
+      if (lines_cross(corners0[0], corners0[1], corners1[0], corners1[1]) ||
+          lines_cross(corners0[1], corners0[2], corners1[0], corners1[1]) ||
+          lines_cross(corners0[2], corners0[3], corners1[0], corners1[1]) ||
+          lines_cross(corners0[3], corners0[0], corners1[0], corners1[1]) ||
+          lines_cross(corners0[0], corners0[1], corners1[1], corners1[2]) ||
+          lines_cross(corners0[1], corners0[2], corners1[1], corners1[2]) ||
+          lines_cross(corners0[2], corners0[3], corners1[1], corners1[2]) ||
+          lines_cross(corners0[3], corners0[0], corners1[1], corners1[2]) ||
+          lines_cross(corners0[0], corners0[1], corners1[2], corners1[3]) ||
+          lines_cross(corners0[1], corners0[2], corners1[2], corners1[3]) ||
+          lines_cross(corners0[2], corners0[3], corners1[2], corners1[3]) ||
+          lines_cross(corners0[3], corners0[0], corners1[2], corners1[3]) ||
+          lines_cross(corners0[0], corners0[1], corners1[3], corners1[0]) ||
+          lines_cross(corners0[1], corners0[2], corners1[3], corners1[0]) ||
+          lines_cross(corners0[2], corners0[3], corners1[3], corners1[0]) ||
+          lines_cross(corners0[3], corners0[0], corners1[3], corners1[0]) ||
+          (corners0[0][0] == corners1[0][0] &&
+           corners0[0][1] == corners1[0][1] &&
+           corners0[1][0] == corners1[1][0] &&
+           corners0[1][1] == corners1[1][1] &&
+           corners0[2][0] == corners1[2][0] &&
+           corners0[2][1] == corners1[2][1] &&
+           corners0[3][0] == corners1[3][0] &&
+           corners0[3][1] == corners1[3][1])) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 using yacsl::math::min, yacsl::math::max;
@@ -153,8 +192,8 @@ Output outputs[THREAD_COUNT_X * THREAD_COUNT_Y * THREAD_COUNT_Z];
 void main(yacsl::math::Vec3<u32> tid) {
   Output out = {};
 
-  out.squares[0].pos[0] = OFFSET + tid[0];
-  out.squares[0].pos[1] = OFFSET + tid[1];
+  out.squares[0].pos[0] = static_cast<i32>(tid[0]) - HALF_RANGE;
+  out.squares[0].pos[1] = static_cast<i32>(tid[1]) - HALF_RANGE;
   out.squares[0].angle = tid[2];
   out.size = static_cast<u32>(-1);
 
@@ -162,48 +201,13 @@ void main(yacsl::math::Vec3<u32> tid) {
 
   u32 square_index = 0;
   while (square_index != SQUARE_COUNT) {
-    bool collide = false;
-    for (u32 i = 0; i < SQUARE_COUNT - 1 && !collide; ++i) {
-      for (u32 j = i + 1; j < SQUARE_COUNT; ++j) {
-        StackArray<u32x2, 4> corners0 = corners(out.squares[i]);
-        StackArray<u32x2, 4> corners1 = corners(out.squares[j]);
-        if (lines_cross(corners0[0], corners0[1], corners1[0], corners1[1]) ||
-            lines_cross(corners0[1], corners0[2], corners1[0], corners1[1]) ||
-            lines_cross(corners0[2], corners0[3], corners1[0], corners1[1]) ||
-            lines_cross(corners0[3], corners0[0], corners1[0], corners1[1]) ||
-            lines_cross(corners0[0], corners0[1], corners1[1], corners1[2]) ||
-            lines_cross(corners0[1], corners0[2], corners1[1], corners1[2]) ||
-            lines_cross(corners0[2], corners0[3], corners1[1], corners1[2]) ||
-            lines_cross(corners0[3], corners0[0], corners1[1], corners1[2]) ||
-            lines_cross(corners0[0], corners0[1], corners1[2], corners1[3]) ||
-            lines_cross(corners0[1], corners0[2], corners1[2], corners1[3]) ||
-            lines_cross(corners0[2], corners0[3], corners1[2], corners1[3]) ||
-            lines_cross(corners0[3], corners0[0], corners1[2], corners1[3]) ||
-            lines_cross(corners0[0], corners0[1], corners1[3], corners1[0]) ||
-            lines_cross(corners0[1], corners0[2], corners1[3], corners1[0]) ||
-            lines_cross(corners0[2], corners0[3], corners1[3], corners1[0]) ||
-            lines_cross(corners0[3], corners0[0], corners1[3], corners1[0]) ||
-            (corners0[0][0] == corners1[0][0] &&
-             corners0[0][1] == corners1[0][1] &&
-             corners0[1][0] == corners1[1][0] &&
-             corners0[1][1] == corners1[1][1] &&
-             corners0[2][0] == corners1[2][0] &&
-             corners0[2][1] == corners1[2][1] &&
-             corners0[3][0] == corners1[3][0] &&
-             corners0[3][1] == corners1[3][1])) {
-          collide = true;
-          break;
-        }
-      }
-    }
-
-    if (!collide) {
-      u32 min_x = out.squares[0].pos[0];
-      u32 min_y = out.squares[0].pos[1];
-      u32 max_x = out.squares[0].pos[0];
-      u32 max_y = out.squares[0].pos[1];
+    if (!check_collisions({out.squares, SQUARE_COUNT})) {
+      i32 min_x = out.squares[0].pos[0];
+      i32 min_y = out.squares[0].pos[1];
+      i32 max_x = out.squares[0].pos[0];
+      i32 max_y = out.squares[0].pos[1];
       for (u32 i = 0; i < SQUARE_COUNT; ++i) {
-        StackArray<u32x2, 4> cornersv = corners(out.squares[i]);
+        StackArray<i32x2, 4> cornersv = corners(out.squares[i]);
         min_x = min(min_x, cornersv[0][0]);
         min_x = min(min_x, cornersv[1][0]);
         min_x = min(min_x, cornersv[2][0]);
@@ -224,32 +228,23 @@ void main(yacsl::math::Vec3<u32> tid) {
         max_y = max(max_y, cornersv[2][1]);
         max_y = max(max_y, cornersv[3][1]);
       }
-      out.size = max(max_x - min_x, max_y - min_y);
+      out.size = static_cast<u32>(max(max_x - min_x, max_y - min_y));
       if (out.size < best_out.size) {
-        yacsl::debug::log_trace1("x: [{},{}], y: [{},{}], size: {}", min_x,
-                                 max_x, min_y, max_y, out.size);
-        cpu::draw_points({min_x, min_y}, {min_x, min_y}, {max_x, max_y},
-                         {max_x, max_y}, yacsl::debug::Logger::Level::Trace1);
-        for (auto const &sq : out.squares) {
-          auto corners = cpu::corners(sq);
-          cpu::draw_points(corners[0], corners[1], corners[2], corners[3],
-                           yacsl::debug::Logger::Level::Trace1);
-        }
         best_out = out;
       }
     }
 
     for (square_index = 1;;) {
       out.squares[square_index].pos[0] += 1;
-      if (out.squares[square_index].pos[0] != OFFSET + RANGE) {
+      if (out.squares[square_index].pos[0] != HALF_RANGE) {
         break;
       }
-      out.squares[square_index].pos[0] = OFFSET;
+      out.squares[square_index].pos[0] = -HALF_RANGE;
       out.squares[square_index].pos[1] += 1;
-      if (out.squares[square_index].pos[1] != OFFSET + RANGE) {
+      if (out.squares[square_index].pos[1] != HALF_RANGE) {
         break;
       }
-      out.squares[square_index].pos[1] = OFFSET;
+      out.squares[square_index].pos[1] = -HALF_RANGE;
       out.squares[square_index].angle += 1;
       if (out.squares[square_index].angle != QUARTER_CIRCLE) {
         break;
@@ -266,6 +261,9 @@ void main(yacsl::math::Vec3<u32> tid) {
                        tid[2] * THREAD_COUNT_X * THREAD_COUNT_Y;
 
   yacsl::debug::log_debug("best sizes[{}]: {}", flat_tid, best_out.size);
+  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Debug;
+  check_collisions({best_out.squares, SQUARE_COUNT});
+  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace2;
 
   outputs[flat_tid] = best_out;
 }
@@ -353,9 +351,8 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
 
   for (u32 const idx : squares.indices()) {
     auto pos = Vec2<f32>(squares[idx].pos);
-    pos -= {OFFSET, OFFSET};
-    pos /= (RANGE + OFFSET);
-    auto edge = Vec2<f32>(EDGES[squares[idx].angle]) / (RANGE + OFFSET);
+    pos /= (RANGE + UNIT * 2);
+    auto edge = Vec2<f32>(EDGES[squares[idx].angle]) / (RANGE + UNIT * 2);
     yacsl::debug::log_debug("pos: {}, edge: {}", pos, edge);
 
     Vec2<f32> edge2 = {-edge[1], edge[0]};
