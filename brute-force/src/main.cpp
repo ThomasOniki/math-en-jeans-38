@@ -66,9 +66,9 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     const u32 y = (a[0] - c[0]) * slope + c[1];
     yacsl::debug::log_info("y: {}", y);
     if (a[1] > b[1]) {
-      return y < b[1] || y > a[1];
+      return y > b[1] && y < a[1];
     } else {
-      return y < a[1] || y > b[1];
+      return y > a[1] && y < b[1];
     }
   } else if (c[0] == d[0]) {
     const u32x2 diff = b - a;
@@ -76,9 +76,9 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     const u32 y = (c[0] - a[0]) * slope + a[1];
     yacsl::debug::log_info("y: {}", y);
     if (c[1] > d[1]) {
-      return y < d[1] || y > c[1];
+      return y > d[1] && y < c[1];
     } else {
-      return y < c[1] || y > d[1];
+      return y > c[1] && y < d[1];
     }
   }
 
@@ -93,14 +93,15 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     d = tmp;
   }
 
-  const u32x2 diff0 = b - a;
-  const u32x2 diff1 = d - c;
-  const u32 slope0 = diff0[1] * UNIT / diff0[0];
-  const u32 slope1 = diff1[1] * UNIT / diff1[0];
+  const u32x2 diff_ab = b - a;
+  const u32x2 diff_cd = d - c;
+  const u32 slope_ab = diff_ab[1] * UNIT / diff_ab[0];
+  const u32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
 
   const u32 x =
-      (slope0 * a[0] - a[1] - slope1 * c[0] + c[1]) / (slope0 + slope1);
-  return x < a[0] || x > b[0] || x < c[0] || x > d[0];
+      (slope_ab * a[0] - a[1] - slope_cd * c[0] + c[1]) / (slope_ab + slope_cd);
+  yacsl::debug::log_info("x: {}", x);
+  return x > a[0] && x < b[0] && x > c[0] && x < d[0];
 }
 
 void draw_points(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
