@@ -59,7 +59,7 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
       c = d;
       d = tmp;
     }
-    return b[1] < c[1] || a[1] > d[1];
+    return b[1] < c[1] && a[1] > d[1];
   } else if (a[0] == b[0]) {
     const u32x2 diff = d - c;
     const u32 slope = diff[1] * UNIT / diff[0];
