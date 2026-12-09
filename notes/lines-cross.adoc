@@ -1,0 +1,7 @@
+:stem:
+[stem]
+++++
+A,B,C,D in R^2\
+m_A = (vec(AB)[1])/(vec(AB)[0])\
+m_C = (vec(CD)[1])/(vec(CD)[0])
+++++
