@@ -1,7 +1,21 @@
 :stem:
 [stem]
 ++++
+"Given"\
 A,B,C,D in R^2\
 m_A = (vec(AB)[1])/(vec(AB)[0])\
-m_C = (vec(CD)[1])/(vec(CD)[0])
+m_C = (vec(CD)[1])/(vec(CD)[0])\
+"AB can be written like this in point-slope form:"\
+y = (x-A[0])m_A+A[1]\
+"Same for CD:"\
+y = (x-C[0])m_C+C[1]\
+"The intersection of the 2 lines satisfies both equations:"\
+y = (x-A[0])m_A+A[1] = (x-C[0])m_C+C[1]\
+"We can now solve for x:"\
+y = (x-A[0])m_A + A[1] = (x-C[0])m_C + C[1]\
+y = xm_A - A[0]m_A + A[1] = xm_C - C[0]m_C + C[1]\
+y = xm_A = A[0]m_A - A[1] + xm_C - C[0]m_C + C[1]\
+y = xm_A - xm_C = A[0]m_A - A[1] - C[0]m_C + C[1]\
+y = x(m_A-m_C) = A[0]m_A - A[1] - C[0]m_C + C[1]\
+x = (A[0]m_A - A[1] - C[0]m_C + C[1])/(m_A-m_C)
 ++++

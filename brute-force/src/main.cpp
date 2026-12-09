@@ -122,7 +122,7 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   const i32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
 
   const i32 x =
-      (slope_ab * a[0] - a[1] - slope_cd * c[0] + c[1]) / (slope_ab + slope_cd);
+      (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
   yacsl::debug::log(DBG_LOG_LEVEL, "x: {}", x);
   return x > a[0] && x < b[0] && x > c[0] && x < d[0];
 }
@@ -265,7 +265,12 @@ void main(yacsl::math::Vec3<u32> tid) {
                        tid[2] * THREAD_COUNT_X * THREAD_COUNT_Y;
 
   yacsl::debug::log_debug("best sizes[{}]: {}", flat_tid, best_out.size);
-  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Debug;
+  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace1;
+  for (u32 i = 0; i < SQUARE_COUNT; ++i) {
+    yacsl::debug::log_trace1("SQUARES[{}]", i);
+    auto cornersv = corners(best_out.squares[i]);
+    draw_points(cornersv[0], cornersv[1], cornersv[2], cornersv[3]);
+  }
   check_collisions({best_out.squares, SQUARE_COUNT});
   cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace2;
 
