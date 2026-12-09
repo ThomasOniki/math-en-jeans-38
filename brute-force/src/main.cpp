@@ -69,7 +69,7 @@ bool lines_cross_impl(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
     } else {
       return y < a[1] || y > b[1];
     }
-  } else {
+  } else if (c[0] == d[0]) {
     const u32x2 diff = b - a;
     const u32 slope = diff[1] * UNIT / diff[0];
     const u32 y = (c[0] - a[0]) * slope - a[1];
