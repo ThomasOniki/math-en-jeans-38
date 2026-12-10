@@ -365,7 +365,7 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
   };
 
   StackArray<Vertex, SQUARE_COUNT * 4, yacsl::usize> vertices = {};
-  StackArray<yacsl::u16, SQUARE_COUNT * 6, yacsl::usize> indices = {};
+  StackArray<yacsl::u16, SQUARE_COUNT * 8, yacsl::usize> indices = {};
 
   for (u32 const idx : squares.indices()) {
     auto pos = Vec2<f32>(squares[idx].pos);
@@ -379,12 +379,14 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
     vertices[idx * 4 + 2].pos = pos + edge2;
     vertices[idx * 4 + 3].pos = pos + edge + edge2;
 
-    indices[idx * 6 + 0] = static_cast<yacsl::u16>(idx) * 4 + 0;
-    indices[idx * 6 + 1] = static_cast<yacsl::u16>(idx) * 4 + 2;
-    indices[idx * 6 + 2] = static_cast<yacsl::u16>(idx) * 4 + 1;
-    indices[idx * 6 + 3] = static_cast<yacsl::u16>(idx) * 4 + 1;
-    indices[idx * 6 + 4] = static_cast<yacsl::u16>(idx) * 4 + 2;
-    indices[idx * 6 + 5] = static_cast<yacsl::u16>(idx) * 4 + 3;
+    indices[idx * 8 + 0] = static_cast<yacsl::u16>(idx) * 4 + 1;
+    indices[idx * 8 + 1] = static_cast<yacsl::u16>(idx) * 4 + 0;
+    indices[idx * 8 + 2] = static_cast<yacsl::u16>(idx) * 4 + 0;
+    indices[idx * 8 + 3] = static_cast<yacsl::u16>(idx) * 4 + 2;
+    indices[idx * 8 + 4] = static_cast<yacsl::u16>(idx) * 4 + 2;
+    indices[idx * 8 + 5] = static_cast<yacsl::u16>(idx) * 4 + 3;
+    indices[idx * 8 + 6] = static_cast<yacsl::u16>(idx) * 4 + 3;
+    indices[idx * 8 + 7] = static_cast<yacsl::u16>(idx) * 4 + 1;
   }
 
   auto vbo = GPUBuffer(vertices.bytes(), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
@@ -423,6 +425,7 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
       .vertex_shader_code = vertex_spirv.slice(),
       .fragment_shader_code = fragment_spirv.slice(),
       .bind_group_layouts = {bind_group.layout()},
+      .topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST,
   });
 
   auto window = vulkan_renderer::Window({
