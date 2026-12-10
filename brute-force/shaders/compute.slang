@@ -42,22 +42,22 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
       c = d;
       d = tmp;
     }
-    return a[1] < d[1] && b[1] > c[1];
+    return a[1] <= d[1] && b[1] >= c[1];
   } else if (a[0] == b[0]) {
     const i32x2 diff = d - c;
     const i32 slope = diff[1] * UNIT / diff[0];
     const i32 y = (a[0] - c[0]) * slope + c[1];
     if (a[1] > b[1]) {
       if (c[0] > d[0]) {
-        return y > b[1] && y < a[1] && d[0] < a[0] && c[0] > a[0];
+        return y > b[1] && y < a[1] && d[0] <= a[0] && c[0] >= a[0];
       } else {
-        return y > b[1] && y < a[1] && c[0] > a[0] && d[0] < a[0];
+        return y > b[1] && y < a[1] && c[0] >= a[0] && d[0] <= a[0];
       }
     } else {
       if (c[0] > d[0]) {
-        return y > a[1] && y < b[1] && d[0] < a[0] && c[0] > a[0];
+        return y > a[1] && y < b[1] && d[0] <= a[0] && c[0] >= a[0];
       } else {
-        return y > a[1] && y < b[1] && c[0] > a[0] && d[0] < a[0];
+        return y > a[1] && y < b[1] && c[0] >= a[0] && d[0] <= a[0];
       }
     }
   } else if (c[0] == d[0]) {
@@ -66,15 +66,15 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     const i32 y = (c[0] - a[0]) * slope + a[1];
     if (c[1] > d[1]) {
       if (a[0] > b[0]) {
-        return y > d[1] && y < c[1] && b[0] < c[0] && b[0] > b[0];
+        return y > d[1] && y < c[1] && b[0] <= c[0] && b[0] >= b[0];
       } else {
-        return y > d[1] && y < c[1] && a[0] < c[0] && b[0] > c[0];
+        return y > d[1] && y < c[1] && a[0] <= c[0] && b[0] >= c[0];
       }
     } else {
       if (a[0] > b[0]) {
-        return y > c[1] && y < a[1] && b[0] < c[0] && b[0] > b[0];
+        return y > c[1] && y < a[1] && b[0] <= c[0] && b[0] >= b[0];
       } else {
-        return y > c[1] && y < a[1] && a[0] < c[0] && b[0] > c[0];
+        return y > c[1] && y < a[1] && a[0] <= c[0] && b[0] >= c[0];
       }
     }
   }
@@ -101,7 +101,7 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
 
   const i32 x =
       (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
-  return x > a[0] && x < b[0] && x > c[0] && x < d[0];
+  return x >= a[0] && x <= b[0] && x >= c[0] && x <= d[0];
 }
 
 bool check_collisions(Square[SQUARE_COUNT] squares) {
