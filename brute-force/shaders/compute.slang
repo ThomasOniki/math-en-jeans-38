@@ -18,7 +18,7 @@ struct Output {
 
 RWStructuredBuffer<Output> outputs;
 
-i32x2[4] corners(Square square) {
+i32x2[5] corners(Square square) {
   i32x2 edge1 = EDGES[square.angle];
   i32x2 edge2 = { -edge1[1], edge1[0] };
 
@@ -27,6 +27,7 @@ i32x2[4] corners(Square square) {
     square.pos + edge1,
     square.pos + edge1 + edge2,
     square.pos + edge2,
+    square.pos,
   };
 }
 
@@ -88,30 +89,17 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
 
 bool check_collisions(Square[SQUARE_COUNT] squares) {
   for (u32 i = 0; i < SQUARE_COUNT - 1; ++i) {
+    i32x2[5] corners0 = corners(squares[i]);
     for (u32 j = i + 1; j < SQUARE_COUNT; ++j) {
-      i32x2[4] corners0 = corners(squares[i]);
-      i32x2[4] corners1 = corners(squares[j]);
+      i32x2[5] corners1 = corners(squares[j]);
 
-      for (u32 k = 0; k < 3; ++k) {
-        for (u32 l = 0; l < 3; ++l) {
+      for (u32 k = 0; k < 4; ++k) {
+        for (u32 l = 0; l < 4; ++l) {
           if (lines_cross(corners0[k], corners0[k + 1], corners1[l],
                           corners1[l + 1])) {
             return true;
           }
         }
-        if (lines_cross(corners0[k], corners0[k + 1], corners1[3],
-                        corners1[0])) {
-          return true;
-        }
-      }
-      for (u32 l = 0; l < 3; ++l) {
-        if (lines_cross(corners0[3], corners0[0], corners1[l],
-                        corners1[l + 1])) {
-          return true;
-        }
-      }
-      if (lines_cross(corners0[3], corners0[0], corners1[3], corners1[0])) {
-        return true;
       }
     }
   }
@@ -139,26 +127,22 @@ void main(u32x3 tid: SV_DispatchThreadID) {
       i32 max_x = out.squares[0].pos[0];
       i32 max_y = out.squares[0].pos[1];
       for (u32 i = 0; i < SQUARE_COUNT; ++i) {
-        i32x2[4] cornersv = corners(out.squares[i]);
-        min_x = min(min_x, cornersv[0][0]);
-        min_x = min(min_x, cornersv[1][0]);
-        min_x = min(min_x, cornersv[2][0]);
-        min_x = min(min_x, cornersv[3][0]);
+        i32x2[5] cornersv = corners(out.squares[i]);
 
-        max_x = max(max_x, cornersv[0][0]);
-        max_x = max(max_x, cornersv[1][0]);
-        max_x = max(max_x, cornersv[2][0]);
-        max_x = max(max_x, cornersv[3][0]);
-
-        min_y = min(min_y, cornersv[0][1]);
-        min_y = min(min_y, cornersv[1][1]);
-        min_y = min(min_y, cornersv[2][1]);
-        min_y = min(min_y, cornersv[3][1]);
-
-        max_y = max(max_y, cornersv[0][1]);
-        max_y = max(max_y, cornersv[1][1]);
-        max_y = max(max_y, cornersv[2][1]);
-        max_y = max(max_y, cornersv[3][1]);
+        for (u32 x = 0; x < 4; ++x) {
+          if (cornersv[x][0] > max_x) {
+            max_x = cornersv[x][0];
+          }
+          if (cornersv[x][0] < min_x) {
+            min_x = cornersv[x][0];
+          }
+          if (cornersv[x][1] > max_y) {
+            max_y = cornersv[x][1];
+          }
+          if (cornersv[x][1] < min_y) {
+            min_y = cornersv[x][1];
+          }
+        }
       }
       out.size = u32(max(max_x - min_x, max_y - min_y));
       if (out.size < best_out.size) {
