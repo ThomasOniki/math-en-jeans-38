@@ -36,7 +36,7 @@ struct Output {
   alignas(4) u32 size;
 };
 
-#define BRUTE_FORCE_ON_CPU
+// #define BRUTE_FORCE_ON_CPU
 
 #ifdef BRUTE_FORCE_ON_CPU
 namespace cpu {

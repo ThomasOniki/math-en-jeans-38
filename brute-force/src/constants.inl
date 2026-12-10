@@ -2,13 +2,13 @@ static const u32 SQUARE_COUNT = 3;
 
 static const u32 QUARTER_CIRCLE = 4;
 
-static const i32 UNIT = 8;
-static const i32 STEP = 2;
+static const i32 UNIT = 4096;
+static const i32 STEP = 1024;
 static const u32 RANGE = UNIT * SQUARE_COUNT;
 static const i32 HALF_RANGE = RANGE / 2;
 
-static const u32 GROUP_SIZE_X = 1 << 0;
-static const u32 GROUP_SIZE_Y = 1 << 0;
+static const u32 GROUP_SIZE_X = 4;
+static const u32 GROUP_SIZE_Y = 4;
 static const u32 GROUP_SIZE_Z = 1;
 
 static const u32 THREAD_COUNT_X = RANGE / STEP;
@@ -28,8 +28,8 @@ print("".join(f"{{{int(math.cos(a*m)*u)},{int(math.sin(a*m)*u)}}},"for a in
 range(c)))
 */
 static const i32x2 EDGES[QUARTER_CIRCLE] = {
-    {8, 0},
-    {7, 3},
-    {5, 5},
-    {3, 7},
+    {4096, 0},
+    {3784, 1567},
+    {2896, 2896},
+    {1567, 3784},
 };

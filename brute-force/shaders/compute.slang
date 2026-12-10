@@ -46,35 +46,35 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   } else if (a[0] == b[0]) {
     const i32x2 diff = d - c;
     const i32 slope = diff[1] * UNIT / diff[0];
-    const i32 y = (a[0] - c[0]) * slope + c[1];
-    if (a[1] > b[1]) {
-      if (c[0] > d[0]) {
-        return y >= b[1] && y <= a[1] && d[0] <= a[0] && c[0] >= a[0];
+    const i32 y = (a[0] - c[0]) * slope / UNIT + c[1];
+    if (a[1] < b[1]) {
+      if (c[1] < d[1]) {
+        return a[1] <= y && y <= b[1] && c[1] <= y && y <= d[1];
       } else {
-        return y >= b[1] && y <= a[1] && c[0] >= a[0] && d[0] <= a[0];
+        return a[1] <= y && y <= b[1] && d[1] <= y && y <= c[1];
       }
     } else {
-      if (c[0] > d[0]) {
-        return y >= a[1] && y <= b[1] && d[0] <= a[0] && c[0] >= a[0];
+      if (c[1] < d[1]) {
+        return b[1] <= y && y <= a[1] && c[1] <= y && y <= d[1];
       } else {
-        return y >= a[1] && y <= b[1] && c[0] >= a[0] && d[0] <= a[0];
+        return b[1] <= y && y <= a[1] && d[1] <= y && y <= c[1];
       }
     }
   } else if (c[0] == d[0]) {
     const i32x2 diff = b - a;
     const i32 slope = diff[1] * UNIT / diff[0];
-    const i32 y = (c[0] - a[0]) * slope + a[1];
-    if (c[1] > d[1]) {
-      if (a[0] > b[0]) {
-        return y >= d[1] && y <= c[1] && b[0] <= c[0] && b[0] >= b[0];
+    const i32 y = (c[0] - a[0]) * slope / UNIT + a[1];
+    if (c[1] < d[1]) {
+      if (a[1] < b[1]) {
+        return c[1] <= y && y <= d[1] && a[1] <= y && y <= b[1];
       } else {
-        return y >= d[1] && y <= c[1] && a[0] <= c[0] && b[0] >= c[0];
+        return c[1] <= y && y <= d[1] && b[1] <= y && y <= a[1];
       }
     } else {
-      if (a[0] > b[0]) {
-        return y >= c[1] && y <= a[1] && b[0] <= c[0] && b[0] >= b[0];
+      if (a[1] < b[1]) {
+        return d[1] <= y && y <= c[1] && a[1] <= y && y <= b[1];
       } else {
-        return y >= c[1] && y <= a[1] && a[0] <= c[0] && b[0] >= c[0];
+        return d[1] <= y && y <= c[1] && b[1] <= y && y <= a[1];
       }
     }
   }
@@ -99,8 +99,8 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     return false;
   }
 
-  const i32 x =
-      (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
+  const i32 x = ((a[0] * slope_ab - c[0] * slope_cd) / UNIT - a[1] + c[1]) *
+                UNIT / (slope_ab - slope_cd);
   return a[0] <= x && x <= b[0] && c[0] <= x && x <= d[0];
 }
 
