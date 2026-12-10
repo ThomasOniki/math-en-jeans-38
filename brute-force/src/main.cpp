@@ -444,7 +444,7 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
 
     auto &cmd_encoder = cmd_encoders[window.current_frame_index()];
     cmd_encoder.begin_rendering(window.current_render_target(),
-                                {.r = 1.0, .g = 1.0, .b = 1.0, .a = 1.0});
+                                {.r = 0.0, .g = 0.0, .b = 0.0, .a = 1.0});
     cmd_encoder.bind_vertex_buffer(vbo, {0, vbo.padded_section_size()});
     cmd_encoder.bind_index_buffer(ibo, {0, ibo.padded_section_size()},
                                   VK_INDEX_TYPE_UINT16);
