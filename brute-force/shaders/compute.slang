@@ -95,6 +95,10 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   const i32 slope_ab = diff_ab[1] * UNIT / diff_ab[0];
   const i32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
 
+  if (slope_ab == slope_cd) {
+    return false;
+  }
+
   const i32 x =
       (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
   return x > a[0] && x < b[0] && x > c[0] && x < d[0];
