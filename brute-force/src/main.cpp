@@ -7,8 +7,10 @@
 #include "vulkan-renderer/vertex_desc.hpp"
 #include "vulkan-renderer/window.hpp"
 #include "yacsl/containers/stack_array.hpp"
+#include "yacsl/containers/string.hpp"
 #include "yacsl/containers/vector.hpp"
 #include "yacsl/debug/log.hpp"
+#include "yacsl/fmt/format_string.hpp"
 #include "yacsl/math/arithmetic.hpp"
 #include "yacsl/math/vector.hpp"
 #include "yacsl/memory/bytes_of.hpp"
@@ -34,7 +36,7 @@ struct Output {
   alignas(4) u32 size;
 };
 
-// #define BRUTE_FORCE_ON_CPU
+#define BRUTE_FORCE_ON_CPU
 
 #ifdef BRUTE_FORCE_ON_CPU
 namespace cpu {
@@ -68,7 +70,7 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     }
     yacsl::debug::log(DBG_LOG_LEVEL, "a.y: {}, b.y: {}, c.y: {}, d.y: {}", a[1],
                       b[1], c[1], d[1]);
-    return a[1] < d[1] && b[1] > c[1];
+    return a[1] <= d[1] && b[1] >= c[1];
   } else if (a[0] == b[0]) {
     const i32x2 diff = d - c;
     const i32 slope = diff[1] * UNIT / diff[0];
@@ -76,15 +78,15 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     yacsl::debug::log(DBG_LOG_LEVEL, "y: {}", y);
     if (a[1] > b[1]) {
       if (c[0] > d[0]) {
-        return y > b[1] && y < a[1] && d[0] < a[0] && c[0] > a[0];
+        return y >= b[1] && y <= a[1] && d[0] <= a[0] && c[0] >= a[0];
       } else {
-        return y > b[1] && y < a[1] && c[0] > a[0] && d[0] < a[0];
+        return y >= b[1] && y <= a[1] && c[0] >= a[0] && d[0] <= a[0];
       }
     } else {
       if (c[0] > d[0]) {
-        return y > a[1] && y < b[1] && d[0] < a[0] && c[0] > a[0];
+        return y >= a[1] && y <= b[1] && d[0] <= a[0] && c[0] >= a[0];
       } else {
-        return y > a[1] && y < b[1] && c[0] > a[0] && d[0] < a[0];
+        return y >= a[1] && y <= b[1] && c[0] >= a[0] && d[0] <= a[0];
       }
     }
   } else if (c[0] == d[0]) {
@@ -94,15 +96,15 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     yacsl::debug::log(DBG_LOG_LEVEL, "y: {}", y);
     if (c[1] > d[1]) {
       if (a[0] > b[0]) {
-        return y > d[1] && y < c[1] && b[0] < c[0] && b[0] > b[0];
+        return y >= d[1] && y <= c[1] && b[0] <= c[0] && b[0] >= b[0];
       } else {
-        return y > d[1] && y < c[1] && a[0] < c[0] && b[0] > c[0];
+        return y >= d[1] && y <= c[1] && a[0] <= c[0] && b[0] >= c[0];
       }
     } else {
       if (a[0] > b[0]) {
-        return y > c[1] && y < a[1] && b[0] < c[0] && b[0] > b[0];
+        return y >= c[1] && y <= a[1] && b[0] <= c[0] && b[0] >= b[0];
       } else {
-        return y > c[1] && y < a[1] && a[0] < c[0] && b[0] > c[0];
+        return y >= c[1] && y <= a[1] && a[0] <= c[0] && b[0] >= c[0];
       }
     }
   }
@@ -130,25 +132,35 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   const i32 x =
       (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
   yacsl::debug::log(DBG_LOG_LEVEL, "x: {}", x);
-  return x > a[0] && x < b[0] && x > c[0] && x < d[0];
+  return x >= a[0] && x <= b[0] && x >= c[0] && x <= d[0];
 }
 
 void draw_points(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
-  constexpr i32 offset = HALF_RANGE + UNIT;
+  constexpr i32 offset = HALF_RANGE + UNIT * 2;
   constexpr i32 size = 2 * offset;
-  StackArray<char, size * size> buf;
-  for (char &chr : buf) {
-    chr = '.';
+  StackArray<StackArray<char, size, i32>, size, i32> lines;
+  for (auto &line : lines) {
+    for (auto const idx : line.indices()) {
+      line[idx] = idx % 4 == 0 ? ',' : '.';
+    }
   }
-  for (u32 i = size - 1; i < buf.len(); i += size) {
-    buf[i] = '\n';
+  lines[a[1] + offset][a[0] + offset] = 'A';
+  lines[b[1] + offset][b[0] + offset] = 'B';
+  lines[c[1] + offset][c[0] + offset] = 'C';
+  lines[d[1] + offset][d[0] + offset] = 'D';
+
+  static yacsl::containers::String formatted = []() {
+    yacsl::containers::String ret = "  x: ";
+    for (i32 x = 0; x < size; x += 4) {
+      yacsl::fmt::format_to(ret, "{<4}", x - offset);
+    }
+    return ret;
+  }();
+  yacsl::debug::log(DBG_LOG_LEVEL, formatted);
+  for (auto const idx : lines.indices()) {
+    yacsl::debug::log(DBG_LOG_LEVEL, "{ 3}: {}", idx - offset,
+                      yacsl::ranges::StringView(lines[idx].data(), size));
   }
-  buf[static_cast<u32>((a[0] + offset) + (a[1] + offset) * size)] = 'A';
-  buf[static_cast<u32>((b[0] + offset) + (b[1] + offset) * size)] = 'B';
-  buf[static_cast<u32>((c[0] + offset) + (c[1] + offset) * size)] = 'C';
-  buf[static_cast<u32>((d[0] + offset) + (d[1] + offset) * size)] = 'D';
-  yacsl::debug::log(DBG_LOG_LEVEL, "POINTS:\n{}",
-                    yacsl::ranges::StringView(buf.data(), buf.len()));
 }
 
 bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
@@ -271,14 +283,6 @@ void main(yacsl::math::Vec3<u32> tid) {
                        tid[2] * THREAD_COUNT_X * THREAD_COUNT_Y;
 
   yacsl::debug::log_debug("best sizes[{}]: {}", flat_tid, best_out.size);
-  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace1;
-  for (u32 i = 0; i < SQUARE_COUNT; ++i) {
-    yacsl::debug::log_trace1("SQUARES[{}]", i);
-    auto cornersv = corners(best_out.squares[i]);
-    draw_points(cornersv[0], cornersv[1], cornersv[2], cornersv[3]);
-  }
-  check_collisions({best_out.squares, SQUARE_COUNT});
-  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace2;
 
   outputs[flat_tid] = best_out;
 }
@@ -287,20 +291,24 @@ void main(yacsl::math::Vec3<u32> tid) {
 
 static Output best_output() {
 #ifdef BRUTE_FORCE_ON_CPU
-  for (u32 z = 0; z < THREAD_COUNT_Z; ++z) {
-    for (u32 y = 0; y < THREAD_COUNT_X; ++y) {
-      for (u32 x = 0; x < THREAD_COUNT_Y; ++x) {
-        cpu::main({x, y, z});
-      }
-    }
-  }
+  //  for (u32 z = 0; z < THREAD_COUNT_Z; ++z) {
+  //    for (u32 y = 0; y < THREAD_COUNT_X; ++y) {
+  //      for (u32 x = 0; x < THREAD_COUNT_Y; ++x) {
+  //        cpu::main({x, y, z});
+  //      }
+  //    }
+  //  }
+  //
+  //  Output best_out = cpu::outputs[0];
+  //  for (auto const &out : cpu::outputs) {
+  //    if (out.size < best_out.size) {
+  //      best_out = out;
+  //    }
+  //  }
+  cpu::main({DISPATCH_SIZE_X - 1, DISPATCH_SIZE_Y - 1, DISPATCH_SIZE_Z - 1});
+  Output best_out =
+      cpu::outputs[DISPATCH_SIZE_X * DISPATCH_SIZE_Y * DISPATCH_SIZE_Z - 1];
 
-  Output best_out = cpu::outputs[0];
-  for (auto const &out : cpu::outputs) {
-    if (out.size < best_out.size) {
-      best_out = out;
-    }
-  }
   return best_out;
 #else
   auto outputs = yacsl::containers::Vector<Output>(
@@ -466,7 +474,18 @@ int main() {
   auto state_init = vulkan_renderer::StateInitializer();
 
   Output output = best_output();
+
   yacsl::debug::log_debug("best size: {}", output.size);
+  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Debug;
+  for (u32 i = 0; i < SQUARE_COUNT; ++i) {
+    yacsl::debug::log_trace1("SQUARES[{}]", i);
+    auto cornersv = cpu::corners(output.squares[i]);
+    cpu::draw_points(cornersv[0], cornersv[1], cornersv[2], cornersv[3]);
+  }
+  yacsl::debug::log_debug(
+      "check_collisions(best_output) returned {}",
+      cpu::check_collisions({output.squares, SQUARE_COUNT}));
+  cpu::DBG_LOG_LEVEL = yacsl::debug::Logger::Level::Trace2;
 
   draw_squares({output.squares, SQUARE_COUNT});
 }
