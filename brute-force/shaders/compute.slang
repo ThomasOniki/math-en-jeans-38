@@ -31,7 +31,10 @@ i32x2[4] corners(Square square) {
 }
 
 bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
-  if (a[0] == b[0] && c[0] == d[0]) {
+  bool ab_x_eq = a[0] == b[0];
+  bool cd_x_eq = c[0] == d[0];
+
+  if (ab_x_eq || cd_x_eq) {
     if (a[1] > b[1]) {
       i32x2 tmp = a;
       a = b;
@@ -42,41 +45,27 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
       c = d;
       d = tmp;
     }
-    return a[1] <= d[1] && b[1] >= c[1];
-  } else if (a[0] == b[0]) {
-    const i32x2 diff = d - c;
-    const i32 slope = (diff[1] << UNIT_SHIFT) / diff[0];
-    const i32 y = (((a[0] - c[0]) * slope) >> UNIT_SHIFT) + c[1];
-    if (a[1] < b[1]) {
-      if (c[1] < d[1]) {
-        return a[1] <= y && y <= b[1] && c[1] <= y && y <= d[1];
-      } else {
-        return a[1] <= y && y <= b[1] && d[1] <= y && y <= c[1];
-      }
-    } else {
-      if (c[1] < d[1]) {
-        return b[1] <= y && y <= a[1] && c[1] <= y && y <= d[1];
-      } else {
-        return b[1] <= y && y <= a[1] && d[1] <= y && y <= c[1];
-      }
+    if (ab_x_eq && cd_x_eq) {
+      return a[1] <= d[1] && b[1] >= c[1];
+    } else if (ab_x_eq) {
+      const i32x2 diff = d - c;
+      const i32 slope = (diff[1] << UNIT_SHIFT) / diff[0];
+      const i32 y = (((a[0] - c[0]) * slope) >> UNIT_SHIFT) + c[1];
+      return a[1] <= y && y <= b[1] && c[1] <= y && y <= d[1];
+    } else if (c[0] == d[0]) {
+      const i32x2 diff = b - a;
+      const i32 slope = (diff[1] << UNIT_SHIFT) / diff[0];
+      const i32 y = (((c[0] - a[0]) * slope) >> UNIT_SHIFT) + a[1];
     }
-  } else if (c[0] == d[0]) {
-    const i32x2 diff = b - a;
-    const i32 slope = (diff[1] << UNIT_SHIFT) / diff[0];
-    const i32 y = (((c[0] - a[0]) * slope) >> UNIT_SHIFT) + a[1];
-    if (c[1] < d[1]) {
-      if (a[1] < b[1]) {
-        return c[1] <= y && y <= d[1] && a[1] <= y && y <= b[1];
-      } else {
-        return c[1] <= y && y <= d[1] && b[1] <= y && y <= a[1];
-      }
-    } else {
-      if (a[1] < b[1]) {
-        return d[1] <= y && y <= c[1] && a[1] <= y && y <= b[1];
-      } else {
-        return d[1] <= y && y <= c[1] && b[1] <= y && y <= a[1];
-      }
-    }
+  }
+
+  const i32x2 diff_ab = b - a;
+  const i32x2 diff_cd = d - c;
+  const i32 slope_ab = (diff_ab[1] << UNIT_SHIFT) / diff_ab[0];
+  const i32 slope_cd = (diff_cd[1] << UNIT_SHIFT) / diff_cd[0];
+
+  if (slope_ab == slope_cd) {
+    return false;
   }
 
   if (a[0] > b[0]) {
@@ -88,15 +77,6 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     i32x2 tmp = c;
     c = d;
     d = tmp;
-  }
-
-  const i32x2 diff_ab = b - a;
-  const i32x2 diff_cd = d - c;
-  const i32 slope_ab = (diff_ab[1] << UNIT_SHIFT) / diff_ab[0];
-  const i32 slope_cd = (diff_cd[1] << UNIT_SHIFT) / diff_cd[0];
-
-  if (slope_ab == slope_cd) {
-    return false;
   }
 
   const i32 x =
