@@ -188,12 +188,12 @@ void main(u32x3 tid: SV_DispatchThreadID) {
     }
 
     for (square_index = 1;;) {
-      out.squares[square_index].pos[0] += 1;
+      out.squares[square_index].pos[0] += STEP;
       if (out.squares[square_index].pos[0] != HALF_RANGE) {
         break;
       }
       out.squares[square_index].pos[0] = -HALF_RANGE;
-      out.squares[square_index].pos[1] += 1;
+      out.squares[square_index].pos[1] += STEP;
       if (out.squares[square_index].pos[1] != HALF_RANGE) {
         break;
       }
