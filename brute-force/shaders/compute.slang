@@ -111,34 +111,31 @@ bool check_collisions(Square[SQUARE_COUNT] squares) {
     for (u32 j = i + 1; j < SQUARE_COUNT; ++j) {
       i32x2[4] corners0 = corners(squares[i]);
       i32x2[4] corners1 = corners(squares[j]);
-      if (lines_cross(corners0[0], corners0[1], corners1[0], corners1[1]) ||
-          lines_cross(corners0[1], corners0[2], corners1[0], corners1[1]) ||
-          lines_cross(corners0[2], corners0[3], corners1[0], corners1[1]) ||
-          lines_cross(corners0[3], corners0[0], corners1[0], corners1[1]) ||
-          lines_cross(corners0[0], corners0[1], corners1[1], corners1[2]) ||
-          lines_cross(corners0[1], corners0[2], corners1[1], corners1[2]) ||
-          lines_cross(corners0[2], corners0[3], corners1[1], corners1[2]) ||
-          lines_cross(corners0[3], corners0[0], corners1[1], corners1[2]) ||
-          lines_cross(corners0[0], corners0[1], corners1[2], corners1[3]) ||
-          lines_cross(corners0[1], corners0[2], corners1[2], corners1[3]) ||
-          lines_cross(corners0[2], corners0[3], corners1[2], corners1[3]) ||
-          lines_cross(corners0[3], corners0[0], corners1[2], corners1[3]) ||
-          lines_cross(corners0[0], corners0[1], corners1[3], corners1[0]) ||
-          lines_cross(corners0[1], corners0[2], corners1[3], corners1[0]) ||
-          lines_cross(corners0[2], corners0[3], corners1[3], corners1[0]) ||
-          lines_cross(corners0[3], corners0[0], corners1[3], corners1[0]) ||
-          (corners0[0][0] == corners1[0][0] &&
-           corners0[0][1] == corners1[0][1] &&
-           corners0[1][0] == corners1[1][0] &&
-           corners0[1][1] == corners1[1][1] &&
-           corners0[2][0] == corners1[2][0] &&
-           corners0[2][1] == corners1[2][1] &&
-           corners0[3][0] == corners1[3][0] &&
-           corners0[3][1] == corners1[3][1])) {
+
+      for (u32 k = 0; k < 3; ++k) {
+        for (u32 l = 0; l < 3; ++l) {
+          if (lines_cross(corners0[k], corners0[k + 1], corners1[l],
+                          corners1[l + 1])) {
+            return true;
+          }
+        }
+        if (lines_cross(corners0[k], corners0[k + 1], corners1[3],
+                        corners1[0])) {
+          return true;
+        }
+      }
+      for (u32 l = 0; l < 3; ++l) {
+        if (lines_cross(corners0[3], corners0[0], corners1[l],
+                        corners1[l + 1])) {
+          return true;
+        }
+      }
+      if (lines_cross(corners0[3], corners0[0], corners1[3], corners1[0])) {
         return true;
       }
     }
   }
+
   return false;
 }
 
