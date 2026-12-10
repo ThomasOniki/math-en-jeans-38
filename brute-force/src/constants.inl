@@ -2,7 +2,8 @@ static const u32 SQUARE_COUNT = 3;
 
 static const u32 QUARTER_CIRCLE = 4;
 
-static const i32 UNIT = 4096;
+static const i32 UNIT_SHIFT = 12;
+static const i32 UNIT = 1 << UNIT_SHIFT; // 4096
 static const i32 STEP = 1024;
 static const u32 RANGE = UNIT * SQUARE_COUNT;
 static const i32 HALF_RANGE = RANGE / 2;
