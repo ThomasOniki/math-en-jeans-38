@@ -74,8 +74,9 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   } else if (a[0] == b[0]) {
     const i32x2 diff = d - c;
     const i32 slope = diff[1] * UNIT / diff[0];
-    const i32 y = (a[0] - c[0]) * slope + c[1];
-    yacsl::debug::log(DBG_LOG_LEVEL, "y: {}", y);
+    const i32 y = (a[0] - c[0]) * slope / UNIT + c[1];
+    yacsl::debug::log(DBG_LOG_LEVEL, "diff: {}, slope: {}, y: {}", diff, slope,
+                      y);
     if (a[1] > b[1]) {
       if (c[0] > d[0]) {
         return y >= b[1] && y <= a[1] && d[0] <= a[0] && c[0] >= a[0];
@@ -92,8 +93,9 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   } else if (c[0] == d[0]) {
     const i32x2 diff = b - a;
     const i32 slope = diff[1] * UNIT / diff[0];
-    const i32 y = (c[0] - a[0]) * slope + a[1];
-    yacsl::debug::log(DBG_LOG_LEVEL, "y: {}", y);
+    const i32 y = (c[0] - a[0]) * slope / UNIT + a[1];
+    yacsl::debug::log(DBG_LOG_LEVEL, "diff: {}, slope: {}, y: {}", diff, slope,
+                      y);
     if (c[1] > d[1]) {
       if (a[0] > b[0]) {
         return y >= d[1] && y <= c[1] && b[0] <= c[0] && b[0] >= b[0];
@@ -129,8 +131,8 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     return false;
   }
 
-  const i32 x =
-      (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
+  const i32 x = ((a[0] * slope_ab - c[0] * slope_cd) / UNIT - a[1] + c[1]) *
+                UNIT / (slope_ab - slope_cd);
   yacsl::debug::log(DBG_LOG_LEVEL, "x: {}", x);
   return x >= a[0] && x <= b[0] && x >= c[0] && x <= d[0];
 }
