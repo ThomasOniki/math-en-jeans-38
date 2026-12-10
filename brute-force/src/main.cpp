@@ -1,13 +1,13 @@
 #include "vulkan-renderer/bind_group.hpp"
 #include "vulkan-renderer/cmd_encoder.hpp"
-// #include "vulkan-renderer/compute_pipeline.hpp"
+#include "vulkan-renderer/compute_pipeline.hpp"
 #include "vulkan-renderer/gpu_buffer.hpp"
 #include "vulkan-renderer/render_pipeline.hpp"
 #include "vulkan-renderer/state.hpp"
 #include "vulkan-renderer/vertex_desc.hpp"
 #include "vulkan-renderer/window.hpp"
 #include "yacsl/containers/stack_array.hpp"
-// #include "yacsl/containers/vector.hpp"
+#include "yacsl/containers/vector.hpp"
 #include "yacsl/debug/log.hpp"
 #include "yacsl/math/arithmetic.hpp"
 #include "yacsl/math/vector.hpp"
@@ -21,7 +21,6 @@
 using yacsl::containers::StackArray, vulkan_renderer::GPUBuffer,
     vulkan_renderer::BindGroup, yacsl::u32, yacsl::i32, yacsl::math::Vec2;
 
-using u32x2 = Vec2<u32>;
 using i32x2 = Vec2<i32>;
 #include "constants.inl"
 
@@ -35,6 +34,9 @@ struct Output {
   alignas(4) u32 size;
 };
 
+// #define BRUTE_FORCE_ON_CPU
+
+#ifdef BRUTE_FORCE_ON_CPU
 namespace cpu {
 StackArray<i32x2, 4> corners(Square square) {
   i32x2 edge1 = EDGES[square.angle];
@@ -120,6 +122,10 @@ bool lines_cross_impl(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
   const i32x2 diff_cd = d - c;
   const i32 slope_ab = diff_ab[1] * UNIT / diff_ab[0];
   const i32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
+
+  if (slope_ab == slope_cd) {
+    return false;
+  }
 
   const i32 x =
       (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
@@ -277,58 +283,10 @@ void main(yacsl::math::Vec3<u32> tid) {
   outputs[flat_tid] = best_out;
 }
 } // namespace cpu
+#endif
 
 static Output best_output() {
-  //  auto outputs = yacsl::containers::Vector<Output>(
-  //      DISPATCH_SIZE_X * DISPATCH_SIZE_Y * DISPATCH_SIZE_Z);
-  //  auto ssbo = GPUBuffer(
-  //      {
-  //          .section_size = outputs.bytes().len(),
-  //          .section_count = 1,
-  //      },
-  //      VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
-  //      GPUBuffer::MemoryType::GPUOptimalReadOnly);
-  //
-  //  auto bind_group = BindGroup({
-  //      .instance_count = 1,
-  //      .ubos = {},
-  //      .ssbos = {{.buffer = ssbo, .visibility =
-  //      VK_SHADER_STAGE_COMPUTE_BIT}},
-  //  });
-  //
-  //  auto spirv =
-  //      yacsl::os::File::open(BRUTE_FORCE_BUILD_DIR "/shaders/compute.spv",
-  //                            yacsl::os::File::OpenFlags::Read)
-  //          .value()
-  //          .read();
-  //  auto pipeline = vulkan_renderer::ComputePipeline({
-  //      .shader_code = spirv.slice(),
-  //      .bind_group_layouts = {bind_group.layout()},
-  //  });
-  //
-  //  vulkan_renderer::CmdEncoder encoder;
-  //  encoder.begin();
-  //  encoder.bind_pipeline(pipeline);
-  //  encoder.bind_group(bind_group.instance(0), pipeline.layout());
-  //  encoder.dispatch({DISPATCH_SIZE_X, DISPATCH_SIZE_Y, DISPATCH_SIZE_Z});
-  //  encoder.end();
-  //  encoder.submit({
-  //      .wait_infoes = {},
-  //      .signal_semaphore = VK_NULL_HANDLE,
-  //      .signal_fence = VK_NULL_HANDLE,
-  //  });
-  //  vulkan_renderer::CmdEncoder::wait_queue_idle();
-  //
-  //  ssbo.read(outputs.bytes());
-  //
-  // Output best_out = outputs[0];
-  // for (auto const &out : outputs) {
-  //   yacsl::debug::log_debug("size: {}", out.size);
-  //   if (out.size < best_out.size) {
-  //     best_out = out;
-  //   }
-  // }
-
+#ifdef BRUTE_FORCE_ON_CPU
   for (u32 z = 0; z < THREAD_COUNT_Z; ++z) {
     for (u32 y = 0; y < THREAD_COUNT_X; ++y) {
       for (u32 x = 0; x < THREAD_COUNT_Y; ++x) {
@@ -339,12 +297,63 @@ static Output best_output() {
 
   Output best_out = cpu::outputs[0];
   for (auto const &out : cpu::outputs) {
-    yacsl::debug::log_debug("size: {}", out.size);
     if (out.size < best_out.size) {
       best_out = out;
     }
   }
   return best_out;
+#else
+  auto outputs = yacsl::containers::Vector<Output>(
+      DISPATCH_SIZE_X * DISPATCH_SIZE_Y * DISPATCH_SIZE_Z);
+  auto ssbo = GPUBuffer(
+      {
+          .section_size = outputs.bytes().len(),
+          .section_count = 1,
+      },
+      VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
+      GPUBuffer::MemoryType::GPUOptimalReadOnly);
+
+  auto bind_group = BindGroup({
+      .instance_count = 1,
+      .ubos = {},
+      .ssbos = {{.buffer = ssbo, .visibility = VK_SHADER_STAGE_COMPUTE_BIT}},
+  });
+
+  auto spirv =
+      yacsl::os::File::open(BRUTE_FORCE_BUILD_DIR "/shaders/compute.spv",
+                            yacsl::os::File::OpenFlags::Read)
+          .value()
+          .read();
+  auto pipeline = vulkan_renderer::ComputePipeline({
+      .shader_code = spirv.slice(),
+      .bind_group_layouts = {bind_group.layout()},
+  });
+
+  vulkan_renderer::CmdEncoder encoder;
+  encoder.begin();
+  encoder.bind_pipeline(pipeline);
+  encoder.bind_group(bind_group.instance(0), pipeline.layout());
+  encoder.dispatch({DISPATCH_SIZE_X, DISPATCH_SIZE_Y, DISPATCH_SIZE_Z});
+  encoder.end();
+  encoder.submit({
+      .wait_infoes = {},
+      .signal_semaphore = VK_NULL_HANDLE,
+      .signal_fence = VK_NULL_HANDLE,
+  });
+  vulkan_renderer::CmdEncoder::wait_queue_idle();
+
+  ssbo.read(outputs.bytes());
+
+  Output best_out = outputs[0];
+  for (auto const &out : outputs) {
+    yacsl::debug::log_debug("size: {}", out.size);
+    if (out.size < best_out.size) {
+      best_out = out;
+    }
+  }
+
+  return best_out;
+#endif
 }
 
 static void

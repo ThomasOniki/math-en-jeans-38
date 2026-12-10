@@ -2,202 +2,212 @@ typealias f32 = float32_t;
 typealias u32 = uint32_t;
 typealias i32 = int32_t;
 typealias i32x2 = int32_t2;
-typealias u32x2 = uint32_t2;
 typealias u32x3 = uint32_t3;
 
 #include "../src/constants.inl"
 
 struct Square {
-  u32x2 pos;
+  i32x2 pos;
   u32 angle;
 };
 
 struct Output {
   Square squares[SQUARE_COUNT];
-
   u32 size;
 };
 
 RWStructuredBuffer<Output> outputs;
 
-// u32x2[4] corners(Square square) {
-//   u32x2 edge1 = EDGES[square.angle];
-//   u32x2 edge2 = { -edge1.y, edge1.x };
-//
-//   return {
-//     square.pos,
-//     square.pos + edge1,
-//     square.pos + edge1 + edge2,
-//     square.pos + edge2,
-//   };
-// }
-//
-// bool lines_cross(u32x2 a, u32x2 b, u32x2 c, u32x2 d) {
-//   if (a.x == b.x && c.x == d.x) {
-//     if (a.y > b.y) {
-//       u32x2 tmp = a;
-//       a = b;
-//       b = tmp;
-//     }
-//     if (c.y > d.y) {
-//       u32x2 tmp = c;
-//       c = d;
-//       d = tmp;
-//     }
-//     return b.y < c.y || a.y > d.y;
-//   } else if (a.x == b.x) {
-//     const u32x2 diff = d - c;
-//     const u32 slope = diff.y * UNIT / diff.x;
-//     const u32 y = (a.x - c.x) * slope - c.y;
-//     if (a.y > b.y) {
-//       return y < b.y || y > a.y;
-//     } else {
-//       return y < a.y || y > b.y;
-//     }
-//   } else {
-//     const u32x2 diff = b - a;
-//     const u32 slope = diff.y * UNIT / diff.x;
-//     const u32 y = (c.x - a.x) * slope - a.y;
-//     if (c.y > d.y) {
-//       return y < d.y || y > c.y;
-//     } else {
-//       return y < c.y || y > d.y;
-//     }
-//   }
-//
-//   if (a.x > b.x) {
-//     u32x2 tmp = a;
-//     a = b;
-//     b = tmp;
-//   }
-//   if (c.x > d.x) {
-//     u32x2 tmp = c;
-//     c = d;
-//     d = tmp;
-//   }
-//
-//   const u32x2 diff0 = b - a;
-//   const u32x2 diff1 = d - c;
-//   const u32 slope0 = diff0.y * UNIT / diff0.x;
-//   const u32 slope1 = diff1.y * UNIT / diff1.x;
-//
-//   const u32 x = (slope0 * a.x - a.y - slope1 * c.x + c.y) / (slope0 +
-//   slope1); return x < a.x || x > b.x || x < c.x || x > d.x;
-// }
+i32x2[4] corners(Square square) {
+  i32x2 edge1 = EDGES[square.angle];
+  i32x2 edge2 = { -edge1[1], edge1[0] };
+
+  return {
+    square.pos,
+    square.pos + edge1,
+    square.pos + edge1 + edge2,
+    square.pos + edge2,
+  };
+}
+
+bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
+  if (a[0] == b[0] && c[0] == d[0]) {
+    if (a[1] > b[1]) {
+      i32x2 tmp = a;
+      a = b;
+      b = tmp;
+    }
+    if (c[1] > d[1]) {
+      i32x2 tmp = c;
+      c = d;
+      d = tmp;
+    }
+    return a[1] < d[1] && b[1] > c[1];
+  } else if (a[0] == b[0]) {
+    const i32x2 diff = d - c;
+    const i32 slope = diff[1] * UNIT / diff[0];
+    const i32 y = (a[0] - c[0]) * slope + c[1];
+    if (a[1] > b[1]) {
+      if (c[0] > d[0]) {
+        return y > b[1] && y < a[1] && d[0] < a[0] && c[0] > a[0];
+      } else {
+        return y > b[1] && y < a[1] && c[0] > a[0] && d[0] < a[0];
+      }
+    } else {
+      if (c[0] > d[0]) {
+        return y > a[1] && y < b[1] && d[0] < a[0] && c[0] > a[0];
+      } else {
+        return y > a[1] && y < b[1] && c[0] > a[0] && d[0] < a[0];
+      }
+    }
+  } else if (c[0] == d[0]) {
+    const i32x2 diff = b - a;
+    const i32 slope = diff[1] * UNIT / diff[0];
+    const i32 y = (c[0] - a[0]) * slope + a[1];
+    if (c[1] > d[1]) {
+      if (a[0] > b[0]) {
+        return y > d[1] && y < c[1] && b[0] < c[0] && b[0] > b[0];
+      } else {
+        return y > d[1] && y < c[1] && a[0] < c[0] && b[0] > c[0];
+      }
+    } else {
+      if (a[0] > b[0]) {
+        return y > c[1] && y < a[1] && b[0] < c[0] && b[0] > b[0];
+      } else {
+        return y > c[1] && y < a[1] && a[0] < c[0] && b[0] > c[0];
+      }
+    }
+  }
+
+  if (a[0] > b[0]) {
+    i32x2 tmp = a;
+    a = b;
+    b = tmp;
+  }
+  if (c[0] > d[0]) {
+    i32x2 tmp = c;
+    c = d;
+    d = tmp;
+  }
+
+  const i32x2 diff_ab = b - a;
+  const i32x2 diff_cd = d - c;
+  const i32 slope_ab = diff_ab[1] * UNIT / diff_ab[0];
+  const i32 slope_cd = diff_cd[1] * UNIT / diff_cd[0];
+
+  const i32 x =
+      (a[0] * slope_ab - a[1] - c[0] * slope_cd + c[1]) / (slope_ab - slope_cd);
+  return x > a[0] && x < b[0] && x > c[0] && x < d[0];
+}
+
+bool check_collisions(Square[SQUARE_COUNT] squares) {
+  for (u32 i = 0; i < SQUARE_COUNT - 1; ++i) {
+    for (u32 j = i + 1; j < SQUARE_COUNT; ++j) {
+      i32x2[4] corners0 = corners(squares[i]);
+      i32x2[4] corners1 = corners(squares[j]);
+      if (lines_cross(corners0[0], corners0[1], corners1[0], corners1[1]) ||
+          lines_cross(corners0[1], corners0[2], corners1[0], corners1[1]) ||
+          lines_cross(corners0[2], corners0[3], corners1[0], corners1[1]) ||
+          lines_cross(corners0[3], corners0[0], corners1[0], corners1[1]) ||
+          lines_cross(corners0[0], corners0[1], corners1[1], corners1[2]) ||
+          lines_cross(corners0[1], corners0[2], corners1[1], corners1[2]) ||
+          lines_cross(corners0[2], corners0[3], corners1[1], corners1[2]) ||
+          lines_cross(corners0[3], corners0[0], corners1[1], corners1[2]) ||
+          lines_cross(corners0[0], corners0[1], corners1[2], corners1[3]) ||
+          lines_cross(corners0[1], corners0[2], corners1[2], corners1[3]) ||
+          lines_cross(corners0[2], corners0[3], corners1[2], corners1[3]) ||
+          lines_cross(corners0[3], corners0[0], corners1[2], corners1[3]) ||
+          lines_cross(corners0[0], corners0[1], corners1[3], corners1[0]) ||
+          lines_cross(corners0[1], corners0[2], corners1[3], corners1[0]) ||
+          lines_cross(corners0[2], corners0[3], corners1[3], corners1[0]) ||
+          lines_cross(corners0[3], corners0[0], corners1[3], corners1[0]) ||
+          (corners0[0][0] == corners1[0][0] &&
+           corners0[0][1] == corners1[0][1] &&
+           corners0[1][0] == corners1[1][0] &&
+           corners0[1][1] == corners1[1][1] &&
+           corners0[2][0] == corners1[2][0] &&
+           corners0[2][1] == corners1[2][1] &&
+           corners0[3][0] == corners1[3][0] &&
+           corners0[3][1] == corners1[3][1])) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 [shader("compute")]
 [numthreads(GROUP_SIZE_X, GROUP_SIZE_Y, GROUP_SIZE_Z)]
 void main(u32x3 tid: SV_DispatchThreadID) {
-  //  Output out = {};
-  //
-  //  out.squares[0].pos.x = OFFSET + tid.x;
-  //  out.squares[0].pos.y = OFFSET + tid.y;
-  //  out.squares[0].angle = tid.z;
-  //  out.size = (u32)-1;
-  //
-  //  Output best_out = out;
-  //
-  //  u32 square_index = 0;
-  //  while (square_index != SQUARE_COUNT) {
-  //    bool collide = false;
-  //    for (u32 i = 0; i < SQUARE_COUNT - 1 && !collide; ++i) {
-  //      for (u32 j = i + 1; j < SQUARE_COUNT; ++j) {
-  //        u32x2[4] corners0 = corners(out.squares[i]);
-  //        u32x2[4] corners1 = corners(out.squares[j]);
-  //        if (lines_cross(corners0[0], corners0[1], corners1[0], corners1[1])
-  //        ||
-  //            lines_cross(corners0[1], corners0[2], corners1[0], corners1[1])
-  //            || lines_cross(corners0[2], corners0[3], corners1[0],
-  //            corners1[1]) || lines_cross(corners0[3], corners0[0],
-  //            corners1[0], corners1[1]) || lines_cross(corners0[0],
-  //            corners0[1], corners1[1], corners1[2]) ||
-  //            lines_cross(corners0[1], corners0[2], corners1[1], corners1[2])
-  //            || lines_cross(corners0[2], corners0[3], corners1[1],
-  //            corners1[2]) || lines_cross(corners0[3], corners0[0],
-  //            corners1[1], corners1[2]) || lines_cross(corners0[0],
-  //            corners0[1], corners1[2], corners1[3]) ||
-  //            lines_cross(corners0[1], corners0[2], corners1[2], corners1[3])
-  //            || lines_cross(corners0[2], corners0[3], corners1[2],
-  //            corners1[3]) || lines_cross(corners0[3], corners0[0],
-  //            corners1[2], corners1[3]) || lines_cross(corners0[0],
-  //            corners0[1], corners1[3], corners1[0]) ||
-  //            lines_cross(corners0[1], corners0[2], corners1[3], corners1[0])
-  //            || lines_cross(corners0[2], corners0[3], corners1[3],
-  //            corners1[0]) || lines_cross(corners0[3], corners0[0],
-  //            corners1[3], corners1[0]) || (corners0[0][0] == corners1[0][0]
-  //            &&
-  //             corners0[0][1] == corners1[0][1] &&
-  //             corners0[1][0] == corners1[1][0] &&
-  //             corners0[1][1] == corners1[1][1] &&
-  //             corners0[2][0] == corners1[2][0] &&
-  //             corners0[2][1] == corners1[2][1] &&
-  //             corners0[3][0] == corners1[3][0] &&
-  //             corners0[3][1] == corners1[3][1])) {
-  //          collide = true;
-  //          break;
-  //        }
-  //      }
-  //    }
-  //
-  //    if (!collide) {
-  //      u32 min_x = out.squares[0].pos.x;
-  //      u32 min_y = out.squares[0].pos.y;
-  //      u32 max_x = out.squares[0].pos.x;
-  //      u32 max_y = out.squares[0].pos.y;
-  //      for (u32 i = 0; i < SQUARE_COUNT; ++i) {
-  //        u32x2[4] corners = corners(out.squares[i]);
-  //        min_x = min(min_x, corners[0].x);
-  //        min_x = min(min_x, corners[1].x);
-  //        min_x = min(min_x, corners[2].x);
-  //        min_x = min(min_x, corners[3].x);
-  //
-  //        max_x = max(max_x, corners[0].x);
-  //        max_x = max(max_x, corners[1].x);
-  //        max_x = max(max_x, corners[2].x);
-  //        max_x = max(max_x, corners[3].x);
-  //
-  //        min_y = min(min_y, corners[0].y);
-  //        min_y = min(min_y, corners[1].y);
-  //        min_y = min(min_y, corners[2].y);
-  //        min_y = min(min_y, corners[3].y);
-  //
-  //        max_y = max(max_y, corners[0].y);
-  //        max_y = max(max_y, corners[1].y);
-  //        max_y = max(max_y, corners[2].y);
-  //        max_y = max(max_y, corners[3].y);
-  //      }
-  //      out.size = max(max_x - min_x, max_y - min_y);
-  //      if (out.size < best_out.size) {
-  //        best_out = out;
-  //      }
-  //    }
-  //
-  //    for (square_index = 1;;) {
-  //      out.squares[square_index].pos.x += 1;
-  //      if (out.squares[square_index].pos.x != OFFSET + RANGE) {
-  //        break;
-  //      }
-  //      out.squares[square_index].pos.x = OFFSET;
-  //      out.squares[square_index].pos.y += 1;
-  //      if (out.squares[square_index].pos.y != OFFSET + RANGE) {
-  //        break;
-  //      }
-  //      out.squares[square_index].pos.y = OFFSET;
-  //      out.squares[square_index].angle += 1;
-  //      if (out.squares[square_index].angle != QUARTER_CIRCLE) {
-  //        break;
-  //      }
-  //      out.squares[square_index].angle = 0;
-  //      square_index += 1;
-  //      if (square_index == SQUARE_COUNT) {
-  //        break;
-  //      }
-  //    }
-  //  }
-  //
-  //  const u32 flat_tid =
-  //      tid.x + tid.y * THREAD_COUNT_X + tid.z * THREAD_COUNT_X *
-  //      THREAD_COUNT_Y;
-  //
-  //  outputs[flat_tid] = best_out;
+  Output out = {};
+
+  out.squares[0].pos[0] = i32(tid[0]) - HALF_RANGE;
+  out.squares[0].pos[1] = i32(tid[1]) - HALF_RANGE;
+  out.squares[0].angle = tid[2];
+  out.size = u32(-1);
+
+  Output best_out = out;
+
+  u32 square_index = 0;
+  while (square_index != SQUARE_COUNT) {
+    if (!check_collisions(out.squares)) {
+      i32 min_x = out.squares[0].pos[0];
+      i32 min_y = out.squares[0].pos[1];
+      i32 max_x = out.squares[0].pos[0];
+      i32 max_y = out.squares[0].pos[1];
+      for (u32 i = 0; i < SQUARE_COUNT; ++i) {
+        i32x2[4] cornersv = corners(out.squares[i]);
+        min_x = min(min_x, cornersv[0][0]);
+        min_x = min(min_x, cornersv[1][0]);
+        min_x = min(min_x, cornersv[2][0]);
+        min_x = min(min_x, cornersv[3][0]);
+
+        max_x = max(max_x, cornersv[0][0]);
+        max_x = max(max_x, cornersv[1][0]);
+        max_x = max(max_x, cornersv[2][0]);
+        max_x = max(max_x, cornersv[3][0]);
+
+        min_y = min(min_y, cornersv[0][1]);
+        min_y = min(min_y, cornersv[1][1]);
+        min_y = min(min_y, cornersv[2][1]);
+        min_y = min(min_y, cornersv[3][1]);
+
+        max_y = max(max_y, cornersv[0][1]);
+        max_y = max(max_y, cornersv[1][1]);
+        max_y = max(max_y, cornersv[2][1]);
+        max_y = max(max_y, cornersv[3][1]);
+      }
+      out.size = u32(max(max_x - min_x, max_y - min_y));
+      if (out.size < best_out.size) {
+        best_out = out;
+      }
+    }
+
+    for (square_index = 1;;) {
+      out.squares[square_index].pos[0] += 1;
+      if (out.squares[square_index].pos[0] != HALF_RANGE) {
+        break;
+      }
+      out.squares[square_index].pos[0] = -HALF_RANGE;
+      out.squares[square_index].pos[1] += 1;
+      if (out.squares[square_index].pos[1] != HALF_RANGE) {
+        break;
+      }
+      out.squares[square_index].pos[1] = -HALF_RANGE;
+      out.squares[square_index].angle += 1;
+      if (out.squares[square_index].angle != QUARTER_CIRCLE) {
+        break;
+      }
+      out.squares[square_index].angle = 0;
+      square_index += 1;
+      if (square_index == SQUARE_COUNT) {
+        break;
+      }
+    }
+  }
+
+  const u32 flat_tid = tid[0] + tid[1] * THREAD_COUNT_X +
+                       tid[2] * THREAD_COUNT_X * THREAD_COUNT_Y;
+
+  outputs[flat_tid] = best_out;
 }
