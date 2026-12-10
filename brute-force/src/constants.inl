@@ -4,7 +4,7 @@ static const u32 QUARTER_CIRCLE = 2;
 
 static const i32 UNIT = 4;
 static const u32 RANGE = UNIT * SQUARE_COUNT;
-static const i32 HALF_RANGE = UNIT * SQUARE_COUNT;
+static const i32 HALF_RANGE = RANGE / 2;
 
 static const u32 GROUP_SIZE_X = 1 << 2;
 static const u32 GROUP_SIZE_Y = 1 << 2;
