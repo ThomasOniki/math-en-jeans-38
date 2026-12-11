@@ -107,72 +107,61 @@ bool check_collisions(Square[SQUARE_COUNT] squares) {
 
 [shader("compute")]
 [numthreads(GROUP_SIZE_X, GROUP_SIZE_Y, GROUP_SIZE_Z)]
-void main(u32x3 tid: SV_DispatchThreadID) {
+void main(u32x3 tid: SV_GroupThreadID, u32x3 group: SV_GroupID,
+          u32x3 dtid: SV_DispatchThreadID) {
   Output out = {};
 
   out.squares[0].pos[0] = i32(tid[0]) * STEP - HALF_RANGE;
-  out.squares[0].pos[1] = i32(tid[1]) * STEP - HALF_RANGE;
-  out.squares[0].angle = tid[2];
+  out.squares[1].pos[0] = i32(tid[1]) * STEP - HALF_RANGE;
+  out.squares[2].pos[0] = i32(tid[2]) * STEP - HALF_RANGE;
+
+  out.squares[0].angle = group[0];
+  out.squares[1].angle = group[1];
+  out.squares[2].angle = group[2];
+
   out.size = u32(-1);
 
   Output best_out = out;
 
-  u32 square_index = 0;
-  while (square_index != SQUARE_COUNT) {
-    if (!check_collisions(out.squares)) {
-      i32 min_x = out.squares[0].pos[0];
-      i32 min_y = out.squares[0].pos[1];
-      i32 max_x = out.squares[0].pos[0];
-      i32 max_y = out.squares[0].pos[1];
-      for (u32 i = 0; i < SQUARE_COUNT; ++i) {
-        i32x2[5] cornersv = corners(out.squares[i]);
+  for (i32 y0 = -HALF_RANGE; y0 < HALF_RANGE; y0 += STEP) {
+    out.squares[0].pos[1] = y0;
+    for (i32 y1 = -HALF_RANGE; y1 < HALF_RANGE; y1 += STEP) {
+      out.squares[1].pos[1] = y1;
+      for (i32 y2 = -HALF_RANGE; y2 < HALF_RANGE; y2 += STEP) {
+        out.squares[2].pos[1] = y2;
 
-        for (u32 x = 0; x < 4; ++x) {
-          if (cornersv[x][0] > max_x) {
-            max_x = cornersv[x][0];
+        if (!check_collisions(out.squares)) {
+          i32 min_x = out.squares[0].pos[0];
+          i32 min_y = out.squares[0].pos[1];
+          i32 max_x = out.squares[0].pos[0];
+          i32 max_y = out.squares[0].pos[1];
+          for (u32 i = 0; i < SQUARE_COUNT; ++i) {
+            i32x2[5] cornersv = corners(out.squares[i]);
+
+            for (u32 x = 0; x < 4; ++x) {
+              if (cornersv[x][0] > max_x) {
+                max_x = cornersv[x][0];
+              }
+              if (cornersv[x][0] < min_x) {
+                min_x = cornersv[x][0];
+              }
+              if (cornersv[x][1] > max_y) {
+                max_y = cornersv[x][1];
+              }
+              if (cornersv[x][1] < min_y) {
+                min_y = cornersv[x][1];
+              }
+            }
           }
-          if (cornersv[x][0] < min_x) {
-            min_x = cornersv[x][0];
-          }
-          if (cornersv[x][1] > max_y) {
-            max_y = cornersv[x][1];
-          }
-          if (cornersv[x][1] < min_y) {
-            min_y = cornersv[x][1];
+          out.size = u32(max(max_x - min_x, max_y - min_y));
+          if (out.size < best_out.size) {
+            best_out = out;
           }
         }
-      }
-      out.size = u32(max(max_x - min_x, max_y - min_y));
-      if (out.size < best_out.size) {
-        best_out = out;
-      }
-    }
-
-    for (square_index = 1;;) {
-      out.squares[square_index].pos[0] += STEP;
-      if (out.squares[square_index].pos[0] != HALF_RANGE) {
-        break;
-      }
-      out.squares[square_index].pos[0] = -HALF_RANGE;
-      out.squares[square_index].pos[1] += STEP;
-      if (out.squares[square_index].pos[1] != HALF_RANGE) {
-        break;
-      }
-      out.squares[square_index].pos[1] = -HALF_RANGE;
-      out.squares[square_index].angle += 1;
-      if (out.squares[square_index].angle != QUARTER_CIRCLE) {
-        break;
-      }
-      out.squares[square_index].angle = 0;
-      square_index += 1;
-      if (square_index == SQUARE_COUNT) {
-        break;
       }
     }
   }
 
-  const u32 flat_tid = tid[0] + tid[1] * THREAD_COUNT_X +
-                       tid[2] * THREAD_COUNT_X * THREAD_COUNT_Y;
-
-  outputs[flat_tid] = best_out;
+  outputs[dtid[0] + dtid[1] * THREAD_COUNT_X +
+          dtid[2] * THREAD_COUNT_X * THREAD_COUNT_Y] = best_out;
 }
