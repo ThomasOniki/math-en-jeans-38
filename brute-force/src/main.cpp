@@ -77,7 +77,6 @@ static Output best_output() {
 
   Output best_out = outputs[0];
   for (auto const idx : outputs.indices()) {
-    yacsl::debug::log_debug("sizes[{}]: {}", idx, outputs[idx].size);
     if (outputs[idx].size < best_out.size) {
       best_out = outputs[idx];
     }
