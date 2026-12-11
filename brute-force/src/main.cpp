@@ -82,6 +82,8 @@ static Output best_output() {
     }
   }
 
+  yacsl::debug::log_debug("best size: {}", best_out.size);
+
   return best_out;
 }
 
