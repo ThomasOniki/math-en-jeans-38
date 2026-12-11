@@ -313,7 +313,7 @@ static Output best_output() {
   return best_out;
 #else
   auto outputs = yacsl::containers::Vector<Output>(
-      DISPATCH_SIZE_X * DISPATCH_SIZE_Y * DISPATCH_SIZE_Z);
+      THREAD_COUNT_X * THREAD_COUNT_Y * THREAD_COUNT_Z);
   auto ssbo = GPUBuffer(
       {
           .section_size = outputs.bytes().len(),
