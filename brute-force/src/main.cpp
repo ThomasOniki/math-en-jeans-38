@@ -10,6 +10,7 @@
 #include "yacsl/containers/vector.hpp"
 #include "yacsl/debug/log.hpp"
 #include "yacsl/fmt/format_string.hpp"
+#include "yacsl/math/radians.hpp"
 #include "yacsl/math/vector.hpp"
 #include "yacsl/memory/bytes_of.hpp"
 #include "yacsl/ranges/slice.hpp"
@@ -102,7 +103,9 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
     auto pos = Vec2<f32>(squares[idx].pos);
     pos /= (RANGE + UNIT * 2);
     auto edge = Vec2<f32>(EDGES[squares[idx].angle]) / (RANGE + UNIT * 2);
-    yacsl::debug::log_debug("pos: {}, edge: {}", pos, edge);
+    yacsl::debug::log_debug("pos: {}, angle: {} rad", pos,
+                            static_cast<f32>(squares[idx].angle) /
+                                QUARTER_CIRCLE * (yacsl::math::PI_F32 / 2));
 
     Vec2<f32> edge2 = {-edge[1], edge[0]};
     vertices[idx * 4 + 0].pos = pos;
