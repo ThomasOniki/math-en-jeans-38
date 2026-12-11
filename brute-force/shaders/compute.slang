@@ -23,11 +23,8 @@ i32x2[5] corners(Square square) {
   i32x2 edge2 = { -edge1[1], edge1[0] };
 
   return {
-    square.pos,
-    square.pos + edge1,
-    square.pos + edge1 + edge2,
-    square.pos + edge2,
-    square.pos,
+    square.pos,         square.pos + edge1, square.pos + edge1 + edge2,
+    square.pos + edge2, square.pos,
   };
 }
 
@@ -53,10 +50,11 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
       const i32 slope = (diff[1] << UNIT_SHIFT) / diff[0];
       const i32 y = (((a[0] - c[0]) * slope) >> UNIT_SHIFT) + c[1];
       return a[1] <= y && y <= b[1] && c[1] <= y && y <= d[1];
-    } else if (c[0] == d[0]) {
+    } else {
       const i32x2 diff = b - a;
       const i32 slope = (diff[1] << UNIT_SHIFT) / diff[0];
       const i32 y = (((c[0] - a[0]) * slope) >> UNIT_SHIFT) + a[1];
+      return a[1] <= y && y <= b[1] && c[1] <= y && y <= d[1];
     }
   }
 
