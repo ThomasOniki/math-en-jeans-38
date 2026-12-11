@@ -1,10 +1,10 @@
 static const u32 SQUARE_COUNT = 3;
 
-static const u32 QUARTER_CIRCLE = 4;
+static const u32 QUARTER_CIRCLE = 8;
 
 static const i32 UNIT_SHIFT = 12;
 static const i32 UNIT = 1 << UNIT_SHIFT; // 4096
-static const i32 STEP = UNIT / 8;
+static const i32 STEP = UNIT / 4;
 static const u32 RANGE = UNIT * SQUARE_COUNT;
 static const i32 HALF_RANGE = RANGE / 2;
 
@@ -29,8 +29,6 @@ print("".join(f"{{{int(math.cos(a*m)*u)},{int(math.sin(a*m)*u)}}},"for a in
 range(c)))
 */
 static const i32x2 EDGES[QUARTER_CIRCLE] = {
-    {4096, 0},
-    {3784, 1567},
-    {2896, 2896},
-    {1567, 3784},
+    {4096, 0},    {4017, 799},  {3784, 1567}, {3405, 2275},
+    {2896, 2896}, {2275, 3405}, {1567, 3784}, {799, 4017},
 };

@@ -109,13 +109,13 @@ void main(u32x3 tid: SV_GroupThreadID, u32x3 group: SV_GroupID,
           u32x3 dtid: SV_DispatchThreadID) {
   Output out = {};
 
-  out.squares[0].pos[0] = i32(tid[0]) * STEP - HALF_RANGE;
-  out.squares[1].pos[0] = i32(tid[1]) * STEP - HALF_RANGE;
-  out.squares[2].pos[0] = i32(tid[2]) * STEP - HALF_RANGE;
+  out.squares[0].pos[0] = i32(group[0]) * STEP - HALF_RANGE;
+  out.squares[1].pos[0] = i32(group[1]) * STEP - HALF_RANGE;
+  out.squares[2].pos[0] = i32(group[2]) * STEP - HALF_RANGE;
 
-  out.squares[0].angle = group[0];
-  out.squares[1].angle = group[1];
-  out.squares[2].angle = group[2];
+  out.squares[0].angle = tid[0];
+  out.squares[1].angle = tid[1];
+  out.squares[2].angle = tid[2];
 
   out.size = u32(-1);
 
