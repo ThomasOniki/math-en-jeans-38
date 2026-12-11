@@ -72,17 +72,15 @@ bool lines_cross(i32x2 a, i32x2 b, i32x2 c, i32x2 d) {
     a = b;
     b = tmp;
   }
-  if (c[0] > d[0]) {
-    i32x2 tmp = c;
-    c = d;
-    d = tmp;
-  }
 
   const i32 x =
       ((((a[0] * slope_ab - c[0] * slope_cd) >> UNIT_SHIFT) - a[1] + c[1])
        << UNIT_SHIFT) /
       (slope_ab - slope_cd);
-  return a[0] <= x && x <= b[0] && c[0] <= x && x <= d[0];
+  if (c[0] <= d[0]) {
+    return a[0] <= x && x <= b[0] && c[0] <= x && x <= d[0];
+  }
+  return a[0] <= x && x <= b[0] && d[0] <= x && x <= c[0];
 }
 
 bool check_collisions(Square[SQUARE_COUNT] squares) {
