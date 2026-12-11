@@ -110,8 +110,8 @@ bool check_collisions(Square[SQUARE_COUNT] squares) {
 void main(u32x3 tid: SV_DispatchThreadID) {
   Output out = {};
 
-  out.squares[0].pos[0] = i32(tid[0]) - HALF_RANGE;
-  out.squares[0].pos[1] = i32(tid[1]) - HALF_RANGE;
+  out.squares[0].pos[0] = i32(tid[0]) * STEP - HALF_RANGE;
+  out.squares[0].pos[1] = i32(tid[1]) * STEP - HALF_RANGE;
   out.squares[0].angle = tid[2];
   out.size = u32(-1);
 
