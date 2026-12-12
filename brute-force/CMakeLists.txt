@@ -11,6 +11,7 @@ foreach(SHADER_STAGE "compute" "vertex" "fragment")
 endforeach()
 
 add_executable(brute-force)
+
 target_sources(
   brute-force
   PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
@@ -18,7 +19,10 @@ target_sources(
           "${CMAKE_CURRENT_BINARY_DIR}/shaders/compute.spv"
           "${CMAKE_CURRENT_BINARY_DIR}/shaders/vertex.spv"
           "${CMAKE_CURRENT_BINARY_DIR}/shaders/fragment.spv")
+
 add_warnings(brute-force)
+enable_clang_tidy(brute-force)
+enable_iwyu(brute-force)
 target_link_libraries(brute-force PRIVATE vulkan-renderer)
 
 target_compile_definitions(

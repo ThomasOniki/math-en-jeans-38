@@ -19,24 +19,26 @@
 #include <vulkan/vulkan_core.h>
 
 using yacsl::containers::StackArray, vulkan_renderer::GPUBuffer,
-    vulkan_renderer::BindGroup, yacsl::u32, yacsl::i32, yacsl::math::Vec2;
+    vulkan_renderer::BindGroup, yacsl::u32, yacsl::i32, yacsl::usize,
+    yacsl::math::Vec2;
 
 using i32x2 = Vec2<i32>;
 #include "constants.inl"
 
+namespace {
 struct Square {
   alignas(8) i32x2 pos;
   alignas(4) u32 angle;
 };
-
 struct Output {
   alignas(8) Square squares[SQUARE_COUNT];
   alignas(4) u32 size;
 };
+} // namespace
 
 static Output best_output() {
   auto outputs = yacsl::containers::Vector<Output>(
-      THREAD_COUNT_X * THREAD_COUNT_Y * THREAD_COUNT_Z);
+      usize{THREAD_COUNT_X} * THREAD_COUNT_Y * THREAD_COUNT_Z);
   auto ssbo = GPUBuffer(
       {
           .section_size = outputs.bytes().len(),
@@ -96,8 +98,8 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
     Vec2<f32> pos;
   };
 
-  StackArray<Vertex, SQUARE_COUNT * 4, yacsl::usize> vertices = {};
-  StackArray<yacsl::u16, SQUARE_COUNT * 8, yacsl::usize> indices = {};
+  StackArray<Vertex, usize{SQUARE_COUNT} * 4, usize> vertices = {};
+  StackArray<yacsl::u16, usize{SQUARE_COUNT} * 8, usize> indices = {};
 
   for (u32 const idx : squares.indices()) {
     auto pos = Vec2<f32>(squares[idx].pos);
