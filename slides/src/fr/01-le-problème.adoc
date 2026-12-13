@@ -1,0 +1,14 @@
+= Le problème
+:picture-caption!:
+
+Quel est le plus petit carés dans lequel N carés de côté 1 peuvent rentrer? Comment faut ils arranger les N carés pour qu'ils rentrent?
+
+Exemple avec N = 5
+
+.Optimal
+image:../images/5.svg[]
+
+.Moins efficace
+image:../images/5-bad.svg[]
+
+Ceci reste une question ouverte, mais nous allons aujourd'hui parler des resultats et preuves partielles que nous avons trouvé.

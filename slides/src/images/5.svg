@@ -1,0 +1,13 @@
+<svg height="304" width="304" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<g stroke="black" stroke-width="4" transform="translate(2,2)">
+		<g id="b">
+			<g id="a">
+				<path d="M0,0 h100 v100 H0 z" fill="#82fa82"/>
+				<path d="M0,100 h100 v70.7106781186548 H0 z" fill="#dcdc64"/>
+			</g>
+			<use transform="rotate(90 135 135)" x="0" xlink:href="#a" y="0"/>
+		</g>
+		<use transform="rotate(180 135 135)" x="0" xlink:href="#b" y="0"/>
+		<path d="M85.3553390593274,85.3553390593274 h100 v100 h-100 z" fill="#82fa82" transform="rotate(45 135 135)"/>
+	</g>
+</svg>
