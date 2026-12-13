@@ -1,0 +1,18 @@
+:stem:
+[%hardbreaks]
+Soient stem:[A,B,C,D in R^2],
+stem:[m_A = (vec(AB)[1\])/(vec(AB)[0\])]
+stem:[m_C = (vec(CD)[1\])/(vec(CD)[0\])]
+[AB] peut être écrit avec l'équation linéaire ci-dessous:
+stem:[y = (x-A[0\])m_A+A[1\]]
+La même chose pour CD:
+stem:[y = (x-C[0\])m_C+C[1\]]
+Les deux equations s'appliquent pour l'intersection des deux section:
+stem:[y = (x-A[0\])m_A+A[1\] = (x-C[0\])m_C+C[1\]]
+On peut maintenant simplifier pour obtenir la valeur de x:
+stem:[y = (x-A[0\])m_A + A[1\] = (x-C[0\])m_C + C[1\]]
+stem:[y = xm_A - A[0\]m_A + A[1\] = xm_C - C[0\]m_C + C[1\]]
+stem:[y = xm_A = A[0\]m_A - A[1\] + xm_C - C[0\]m_C + C[1\]]
+stem:[y = xm_A - xm_C = A[0\]m_A - A[1\] - C[0\]m_C + C[1\]]
+stem:[y = x(m_A-m_C) = A[0\]m_A - A[1\] - C[0\]m_C + C[1\]]
+stem:[x = (A[0\]m_A - A[1\] - C[0\]m_C + C[1\])/(m_A-m_C)]
