@@ -7,7 +7,7 @@ https://codeberg.org/ThomasOniki/math-en-jeans-38
 https://github.com/ThomasOniki/math-en-jeans-38
 
 [%hardbreaks]
-.The 2 c++ libraries that were used for the demos are also open source and written by me.
+.The 2 c++ libraries that were used for the demos are also open-source and written by me.
 yacsl (utilities):
 https://github.com/ThomasOniki/yacsl / https://codeberg.org/ThomasOniki/yacsl
 vulkan-renderer (graphics + GPU compute):
