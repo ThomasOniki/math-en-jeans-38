@@ -1,0 +1,14 @@
+.Special thanks to
+- Our 6^ème^ math teacher: M^rs^ Guy
+
+[%hardbreaks]
+Everything in this presentation was written by hand, without any use of LLMs such as ChatGPT or Claude. The slides and code for the demos are available on github and codeberg.
+https://codeberg.org/ThomasOniki/math-en-jeans-38
+https://github.com/ThomasOniki/math-en-jeans-38
+
+[%hardbreaks]
+.The 2 c++ libraries that were used for the demos are also open source and written by me.
+yacsl (utilities):
+https://github.com/ThomasOniki/yacsl / https://codeberg.org/ThomasOniki/yacsl
+vulkan-renderer (graphics + GPU compute):
+https://github.com/ThomasOniki/vulkan-renderer / https://codeberg.org/ThomasOniki/vulkan-renderer
