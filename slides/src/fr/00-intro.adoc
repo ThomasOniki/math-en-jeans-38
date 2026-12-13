@@ -1,0 +1,5 @@
+= Empilement de carrés dans un carré
+
+image::../intro.svg[]
+
+Arthur, Thomas, élèves de 4^ème^ du _Collège Les Barattes_

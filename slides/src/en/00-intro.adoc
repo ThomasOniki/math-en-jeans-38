@@ -1,0 +1,5 @@
+= Square packing
+
+image::../intro.svg[]
+
+Arthur, Thomas, 5^ème^ students of _Le Collège Les Barattes_
