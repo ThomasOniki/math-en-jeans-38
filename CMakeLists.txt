@@ -7,3 +7,4 @@ include(
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/vulkan-renderer")
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/brute-force")
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/presentation")
