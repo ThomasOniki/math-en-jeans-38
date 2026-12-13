@@ -1,9 +1,9 @@
-file(GLOB_RECURSE PRESENTATION_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.adoc")
+file(GLOB_RECURSE MEJ_SLIDES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.adoc")
 
-foreach(file IN LISTS PRESENTATION_SOURCES)
+foreach(file IN LISTS MEJ_SLIDES)
   cmake_path(RELATIVE_PATH file BASE_DIRECTORY
              "${CMAKE_CURRENT_SOURCE_DIR}/src" OUTPUT_VARIABLE relative)
-  list(APPEND PRESENTATION_OUTPUTS "${relative}.pdf")
+  list(APPEND BUILT_SLIDES "${relative}.pdf")
 
   add_custom_command(
     OUTPUT "${relative}.pdf"
@@ -13,4 +13,4 @@ foreach(file IN LISTS PRESENTATION_SOURCES)
     VERBATIM)
 endforeach()
 
-add_custom_target(presentation ALL DEPENDS "${PRESENTATION_OUTPUTS}")
+add_custom_target(slides ALL DEPENDS "${BUILT_SLIDES}")
