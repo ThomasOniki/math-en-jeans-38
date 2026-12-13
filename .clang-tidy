@@ -50,6 +50,7 @@ Checks: >
   -llvm-header-guard,
   -clang-analyzer-optin.core.EnumCastOutOfRange,
   -readability-trailing-comma,
+  -readability-identifier-length,
 
 
 WarningsAsErrors: "*"
@@ -68,8 +69,6 @@ CheckOptions:
     value: ::yacsl::memory::forward
   - key: cppcoreguidelines-rvalue-reference-param-not-moved.MoveFunction
     value: ::yacsl::memory::move
-  - key: readability-identifier-length.IgnoredVariableNames
-    value: _
   - key: cppcoreguidelines-avoid-do-while.IgnoreMacros
     value: true
   - key: readability-function-cognitive-complexity.IgnoreMacros
