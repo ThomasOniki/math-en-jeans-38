@@ -1,0 +1,13 @@
+== Requirements
+
+- cmake
+- a c/c++ compiler
+- asciidoctor
+
+== Build
+
+[source,sh]
+----
+cmake -B _build
+cmake --build _build
+----
