@@ -141,9 +141,7 @@ int main() {
         vertices[i + 0].color = {255, 255, 255};
         vertices[i + 1].color = {255, 255, 255};
       }
-    }
 
-    for (u32 i = 0; i < 4; i += 2) {
       Vec2<f32> p1 = vertices[i].pos;
       Vec2<f32> p2 = vertices[i + 1].pos;
       Vec2<f32> line = (p2 - p1).normalized() * 2;
