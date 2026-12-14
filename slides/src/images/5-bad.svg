@@ -1,8 +1,8 @@
 <svg height="304" width="304" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 	<rect width="100%" height="100%" fill="#82fa82"/>
 	<g stroke="black" stroke-width="4" transform="translate(2 2)">
-		<path d="M100,0 H300 V300 H200 V100 H100" fill="#dcdc64" stroke="black" stroke-width="4"/>
-		<path d="M0,0 H100 V100 H0 Z" id="a" fill="none" stroke="black" stroke-width="4"/>
+		<path d="M100,0 H300 V300 H200 V100 H100" fill="#dcdc64"/>
+		<path d="M0,0 H100 V100 H0 Z" id="a" fill="none"/>
 		<use x="0" y="100" xlink:href="#a"/>
 		<use x="0" y="200" xlink:href="#a"/>
 		<use x="100" y="100" xlink:href="#a"/>
