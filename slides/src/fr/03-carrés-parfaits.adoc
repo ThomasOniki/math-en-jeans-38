@@ -1,0 +1,10 @@
+= Carrés parfaits
+:stem:
+
+Si N est un carré parfait (stem:[sqrt(N) in NN]), les carrés peuvent être rangés dans un damier de dimensions stem:[sqrt(N)*sqrt(N)]. Aucun espace ne sera gâché (pas rempli) donc le damier est forcément la solution optimale pour stem:[sqrt(N) in NN].
+
+.Exemple avec N = 9 qui gâche de l'espace (en jaune)
+image::../images/9-bad.svg[]
+
+.Damier de 3x3 (meilleure solution pour N = 9)
+image::../images/9.svg[]
