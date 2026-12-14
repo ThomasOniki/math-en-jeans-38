@@ -5,9 +5,9 @@ Given N squares of side side length 1, what is the smallest possible square in w
 Example with N = 5
 
 .Optimal
-image:../images/5.svg[]
+image:../assets/5.svg[]
 
 .Less efficient
-image:../images/5-bad.svg[]
+image:../assets/5-bad.svg[]
 
 This remains open question, but in this presentation we will look at the partial results and proofs that we found.

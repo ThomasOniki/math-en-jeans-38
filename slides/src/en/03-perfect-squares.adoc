@@ -4,7 +4,7 @@
 If N is a perfect square (stem:[sqrt(N) in NN]), then the little squares can be arranged in an stem:[sqrt(N)*sqrt(N)] grid. This will result in zero unused space, so it must be an optimal solution.
 
 .Example with N = 9 that wastes some space (in yellow)
-image:../images/9-bad.svg[]
+image:../assets/9-bad.svg[]
 
 .3x3 grid (optimal for N = 9)
-image:../images/9.svg[]
+image:../assets/9.svg[]

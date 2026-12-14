@@ -1,5 +1,5 @@
 = Empilement de carrés dans un carré
 
-image::../images/5.svg[]
+image::../assets/5.svg[]
 
 Arthur, Thomas, élèves de 4^ème^ du _Collège Les Barattes_

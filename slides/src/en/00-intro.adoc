@@ -1,5 +1,5 @@
 = Square packing
 
-image::../images/5.svg[]
+image::../assets/5.svg[]
 
 Arthur, Thomas, 5^ème^ students of _Le Collège Les Barattes_

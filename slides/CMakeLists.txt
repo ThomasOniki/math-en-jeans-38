@@ -1,7 +1,7 @@
 file(GLOB_RECURSE MEJ_SLIDES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.adoc")
 
-file(COPY "src/images" DESTINATION "html")
-set(BUILT_SLIDES "html/images")
+file(COPY "src/assets" DESTINATION "html")
+set(BUILT_SLIDES "html/assets")
 
 foreach(file IN LISTS MEJ_SLIDES)
   cmake_path(RELATIVE_PATH file BASE_DIRECTORY
