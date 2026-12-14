@@ -21,6 +21,5 @@ enable_clang_tidy(reinforcement-learning)
 enable_iwyu(reinforcement-learning)
 target_link_libraries(reinforcement-learning PRIVATE vulkan-renderer)
 
-target_compile_definitions(
-  reinforcement-learning
-  PRIVATE REINFORCEMENT_LEARNING_BUILD_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(reinforcement-learning
+                           PRIVATE DEMO_BUILD_DIR="${CMAKE_CURRENT_BINARY_DIR}")

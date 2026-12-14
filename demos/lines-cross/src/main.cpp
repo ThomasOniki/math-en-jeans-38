@@ -44,16 +44,14 @@ int main() {
       .stride = sizeof(Vertex),
   };
 
-  auto vertex_spirv =
-      yacsl::os::File::open(LINES_CROSS_BUILD_DIR "/shaders/vertex.spv",
-                            yacsl::os::File::OpenFlags::Read)
-          .value()
-          .read();
-  auto fragment_spirv =
-      yacsl::os::File::open(LINES_CROSS_BUILD_DIR "/shaders/fragment.spv",
-                            yacsl::os::File::OpenFlags::Read)
-          .value()
-          .read();
+  auto vertex_spirv = yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/vertex.spv",
+                                            yacsl::os::File::OpenFlags::Read)
+                          .value()
+                          .read();
+  auto fragment_spirv = yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/fragment.spv",
+                                              yacsl::os::File::OpenFlags::Read)
+                            .value()
+                            .read();
 
   auto pipeline = vulkan_renderer::RenderPipeline({
       .vertex_desc = vertex_desc,

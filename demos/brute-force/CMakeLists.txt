@@ -25,5 +25,5 @@ enable_clang_tidy(brute-force)
 enable_iwyu(brute-force)
 target_link_libraries(brute-force PRIVATE vulkan-renderer)
 
-target_compile_definitions(
-  brute-force PRIVATE BRUTE_FORCE_BUILD_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(brute-force
+                           PRIVATE DEMO_BUILD_DIR="${CMAKE_CURRENT_BINARY_DIR}")

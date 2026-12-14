@@ -137,14 +137,12 @@ public:
     }
     ibo_ = GPUBuffer(indices.bytes(), VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
 
-    auto vertex_spirv = yacsl::os::File::open(REINFORCEMENT_LEARNING_BUILD_DIR
-                                              "/shaders/vertex.spv",
+    auto vertex_spirv = yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/vertex.spv",
                                               yacsl::os::File::OpenFlags::Read)
                             .value()
                             .read();
     auto fragment_spirv =
-        yacsl::os::File::open(REINFORCEMENT_LEARNING_BUILD_DIR
-                              "/shaders/fragment.spv",
+        yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/fragment.spv",
                               yacsl::os::File::OpenFlags::Read)
             .value()
             .read();

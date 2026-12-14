@@ -21,5 +21,5 @@ enable_clang_tidy(lines-cross)
 enable_iwyu(lines-cross)
 target_link_libraries(lines-cross PRIVATE vulkan-renderer)
 
-target_compile_definitions(
-  lines-cross PRIVATE LINES_CROSS_BUILD_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(lines-cross
+                           PRIVATE DEMO_BUILD_DIR="${CMAKE_CURRENT_BINARY_DIR}")

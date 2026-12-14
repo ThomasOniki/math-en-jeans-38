@@ -53,11 +53,10 @@ static Output best_output() {
       .ssbos = {{.buffer = ssbo, .visibility = VK_SHADER_STAGE_COMPUTE_BIT}},
   });
 
-  auto spirv =
-      yacsl::os::File::open(BRUTE_FORCE_BUILD_DIR "/shaders/compute.spv",
-                            yacsl::os::File::OpenFlags::Read)
-          .value()
-          .read();
+  auto spirv = yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/compute.spv",
+                                     yacsl::os::File::OpenFlags::Read)
+                   .value()
+                   .read();
   auto pipeline = vulkan_renderer::ComputePipeline({
       .shader_code = spirv.slice(),
       .bind_group_layouts = {bind_group.layout()},
@@ -138,16 +137,14 @@ draw_squares(yacsl::ranges::Slice<Square const, u32> squares) noexcept {
       .ssbos = {},
   });
 
-  auto vertex_spirv =
-      yacsl::os::File::open(BRUTE_FORCE_BUILD_DIR "/shaders/vertex.spv",
-                            yacsl::os::File::OpenFlags::Read)
-          .value()
-          .read();
-  auto fragment_spirv =
-      yacsl::os::File::open(BRUTE_FORCE_BUILD_DIR "/shaders/fragment.spv",
-                            yacsl::os::File::OpenFlags::Read)
-          .value()
-          .read();
+  auto vertex_spirv = yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/vertex.spv",
+                                            yacsl::os::File::OpenFlags::Read)
+                          .value()
+                          .read();
+  auto fragment_spirv = yacsl::os::File::open(DEMO_BUILD_DIR "/shaders/fragment.spv",
+                                              yacsl::os::File::OpenFlags::Read)
+                            .value()
+                            .read();
 
   auto pipeline = vulkan_renderer::RenderPipeline({
       .vertex_desc =
