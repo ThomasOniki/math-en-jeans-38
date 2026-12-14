@@ -1,16 +1,18 @@
+= Crossing lines
 :stem:
+
 [%hardbreaks]
-Soient stem:[A,B,C,D in R^2],
+Given stem:[A,B,C,D in R^2],
 stem:[m_A = (vec(AB)[1\])/(vec(AB)[0\]) = (B[1\]-A[1\])/(B[0\]-A[0\])]
 stem:[m_C = (vec(CD)[1\])/(vec(CD)[0\]) = (D[1\]-C[1\])/(D[0\]-C[0\])]
-[AB] peut être écrit avec l'équation linéaire ci-dessous:
+AB can be written like this in point-slope form:
 stem:[y = m_A(x - A[0\]) + A[1\]]
-La même chose pour [CD]:
+Same for CD:
 stem:[y = m_C(x - C[0\]) + C[1\]]
-Les deux équations s'appliquent pour l'intersection des deux section:
-stem:[y = m_A(x - A[0\]) + A[1\] = (x - C[0\])m_C + C[1\]]
-On peut maintenant simplifier pour obtenir la valeur de x:
-stem:[y = m_A(x - A[0\]) + A[1\] = (x - C[0\])m_C + C[1\]]
+The intersection of the 2 lines satisfies both equations:
+stem:[y = m_A(x - A[0\]) + A[1\] = m_C(x - C[0\]) + C[1\]]
+We can now solve for x:
+stem:[y = m_A(x - A[0\]) + A[1\] = m_C(x - C[0\]) + C[1\]]
 stem:[y = xm_A - A[0\]m_A + A[1\] = xm_C - C[0\]m_C + C[1\]]
 stem:[y = xm_A = A[0\]m_A - A[1\] + xm_C - C[0\]m_C + C[1\]]
 stem:[y = xm_A - xm_C = A[0\]m_A - A[1\] - C[0\]m_C + C[1\]]
