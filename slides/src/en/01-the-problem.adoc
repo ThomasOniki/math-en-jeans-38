@@ -1,5 +1,4 @@
 = The problem
-:picture-caption!:
 
 Given N squares of side side length 1, what is the smallest possible square in which they all fit? In what way must they be arranged to fit?
 
