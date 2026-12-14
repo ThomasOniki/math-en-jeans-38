@@ -2,7 +2,7 @@
 - Notre encandrant et enseignante de mathématiques de 6^éme^: M^rs^ Guy
 
 [%hardbreaks]
-Cette présentation à été faite entièrement à la main sans l'aide d'IA générative telle que ChatGPT ou Claude. Tout le code qui à éte écrit pour les demos ansi que les slides est sur github et codeberg.
+Cette présentation à été faite entièrement à la main sans l'aide d'IA générative telle que ChatGPT ou Claude. Tout le code qui à éte écrit pour les demos ansi que les slides sont sur github et codeberg.
 https://github.com/ThomasOniki/math-en-jeans-38
 https://codeberg.org/ThomasOniki/math-en-jeans-38
 
