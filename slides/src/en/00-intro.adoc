@@ -2,4 +2,4 @@
 
 image::../assets/5.svg[]
 
-Arthur, Thomas, 5^ème^ students of _Le Collège Les Barattes_
+Arthur, Thomas, 4^ème^ students of _Le Collège Les Barattes_
