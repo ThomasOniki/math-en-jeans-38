@@ -1,6 +1,6 @@
 = Le problème
 
-Quel est le plus petit carés dans lequel N carés de côté 1 peuvent rentrer? Comment faut ils arranger les N carés pour qu'ils rentrent?
+Quel est le plus petit carrés dans lequel N carrés de côté 1 peuvent rentrer? Comment faut ils arranger les N carés pour qu'ils rentrent?
 
 Exemple avec N = 5
 

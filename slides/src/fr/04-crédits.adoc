@@ -6,6 +6,9 @@ Cette présentation à été faite entièrement à la main sans l'aide d'IA gén
 https://github.com/ThomasOniki/math-en-jeans-38
 https://codeberg.org/ThomasOniki/math-en-jeans-38
 
+[%hardbreaks]
 .Les 2 libraries c++ qui ont étés utilisés pour les demos sont aussi open-source et ont été écrites par moi.
-- yacsl (utilitaires): https://codeberg.org/ThomasOniki/yacsl
-- vulkan-renderer (graphismes + ): https://codeberg.org/ThomasOniki/vulkan-renderer
+- yacsl (utilitaires):
+https://codeberg.org/ThomasOniki/yacsl
+- vulkan-renderer (graphismes + calculs sur le GPU):
+https://codeberg.org/ThomasOniki/vulkan-renderer
