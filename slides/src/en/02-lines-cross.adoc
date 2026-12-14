@@ -1,18 +1,18 @@
 :stem:
 [%hardbreaks]
 Given stem:[A,B,C,D in R^2],
-stem:[m_A = (vec(AB)[1\])/(vec(AB)[0\])]
-stem:[m_C = (vec(CD)[1\])/(vec(CD)[0\])]
+stem:[m_A = (vec(AB)[1\])/(vec(AB)[0\]) = (B[1\]-A[1\])/(B[0\]-A[0\])]
+stem:[m_C = (vec(CD)[1\])/(vec(CD)[0\]) = (D[1\]-C[1\])/(D[0\]-C[0\])]
 AB can be written like this in point-slope form:
-stem:[y = (x-A[0\])m_A+A[1\]]
+stem:[y = m_A(x - A[0\]) + A[1\]]
 Same for CD:
-stem:[y = (x-C[0\])m_C+C[1\]]
+stem:[y = m_C(x - C[0\]) + C[1\]]
 The intersection of the 2 lines satisfies both equations:
-stem:[y = (x-A[0\])m_A+A[1\] = (x-C[0\])m_C+C[1\]]
+stem:[y = m_A(x - A[0\]) + A[1\] = m_C(x - C[0\]) + C[1\]]
 We can now solve for x:
-stem:[y = (x-A[0\])m_A + A[1\] = (x-C[0\])m_C + C[1\]]
+stem:[y = m_A(x - A[0\]) + A[1\] = m_C(x - C[0\]) + C[1\]]
 stem:[y = xm_A - A[0\]m_A + A[1\] = xm_C - C[0\]m_C + C[1\]]
 stem:[y = xm_A = A[0\]m_A - A[1\] + xm_C - C[0\]m_C + C[1\]]
 stem:[y = xm_A - xm_C = A[0\]m_A - A[1\] - C[0\]m_C + C[1\]]
-stem:[y = x(m_A-m_C) = A[0\]m_A - A[1\] - C[0\]m_C + C[1\]]
-stem:[x = (A[0\]m_A - A[1\] - C[0\]m_C + C[1\])/(m_A-m_C)]
+stem:[y = x(m_A - m_C) = A[0\]m_A - A[1\] - C[0\]m_C + C[1\]]
+stem:[x = (A[0\]m_A - A[1\] - C[0\]m_C + C[1\])/(m_A - m_C)]
