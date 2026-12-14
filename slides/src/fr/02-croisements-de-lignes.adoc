@@ -9,7 +9,7 @@ stem:[m_C = (vec(CD)[1\])/(vec(CD)[0\]) = (D[1\]-C[1\])/(D[0\]-C[0\])]
 stem:[y = m_A(x - A[0\]) + A[1\]]
 La même chose pour [CD]:
 stem:[y = m_C(x - C[0\]) + C[1\]]
-Les deux équations s'appliquent pour l'intersection des deux section:
+Les deux équations s'appliquent pour l'intersection des deux segments:
 stem:[y = m_A(x - A[0\]) + A[1\] = (x - C[0\])m_C + C[1\]]
 On peut maintenant simplifier pour obtenir la valeur de x:
 stem:[y = m_A(x - A[0\]) + A[1\] = (x - C[0\])m_C + C[1\]]
