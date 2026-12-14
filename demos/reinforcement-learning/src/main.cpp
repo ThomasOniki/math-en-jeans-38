@@ -24,7 +24,7 @@ using yacsl::containers::StackArray, vulkan_renderer::GPUBuffer,
     vulkan_renderer::RenderPipeline, yacsl::u32, yacsl::i32, yacsl::f32,
     yacsl::usize, yacsl::math::Vec2;
 
-static const u32 SQUARE_COUNT = 3;
+static const u32 SQUARE_COUNT = 16;
 static const i32 FULL_CIRCLE = 32;
 /*
 import math
@@ -281,49 +281,32 @@ public:
 
   void learn(this App &self) noexcept {
     yacsl::debug::assert_(!check_collisions(self.squares_));
-    u32 old_loss = get_bounds(self.squares_).size;
-    yacsl::debug::log_trace1("Starting loss: {}", old_loss);
+    u32 old_size = get_bounds(self.squares_).size;
 
-    auto try_inc = [&old_loss, &self]<typename T>(T &value, T nudge) {
-      value += nudge;
-      if (check_collisions(self.squares_)) {
-        value -= nudge;
-        return;
-      }
-      u32 new_loss = get_bounds(self.squares_).size;
-      value -= nudge;
-
-      T adjust = static_cast<T>(new_loss - old_loss) / 2;
-      value += adjust;
-
-      if (check_collisions(self.squares_)) {
-        value -= adjust;
-        return;
-      }
-
-      yacsl::debug::log_trace2("adjustment: {}", adjust);
-      yacsl::debug::log_trace2("old loss: {}, new loss: {}", old_loss,
-                               new_loss);
-
-      old_loss = new_loss;
+    StackArray<i32, 14> xy_nudges = {
+        -100, -80, -50, -20, -10, -5, -1, 1, 5, 10, 20, 50, 80, 100,
     };
+    StackArray<i32, 6> angle_nudges = {-10, -2, -1, 1, 2, 10};
 
-    for (u32 i = 0; i < SQUARE_COUNT; ++i) {
-      try_inc(self.squares_[i].pos[0], 1);
-      try_inc(self.squares_[i].pos[0], -1);
-      try_inc(self.squares_[i].pos[1], 1);
-      try_inc(self.squares_[i].pos[1], -1);
-      try_inc(self.squares_[i].angle, 1);
-      try_inc(self.squares_[i].angle, -1);
-    }
+    for (i32 x_nudge : xy_nudges) {
+      for (i32 y_nudge : xy_nudges) {
+        for (i32 angle_nudge : angle_nudges) {
+          for (u32 i = 0; i < SQUARE_COUNT; ++i) {
+            self.squares_[i].pos[0] += x_nudge;
+            self.squares_[i].pos[1] += y_nudge;
+            self.squares_[i].angle += angle_nudge;
 
-    yacsl::debug::assert_(!check_collisions(self.squares_));
-
-    yacsl::debug::log_trace1("FINAL LOSS: {}", get_bounds(self.squares_).size);
-    for (auto const idx : self.squares_.indices()) {
-      auto corners = get_corners(self.squares_[idx]);
-      yacsl::debug::log_trace1("squares[{}]: {} {} {} {}", idx, corners[0],
-                               corners[1], corners[2], corners[3]);
+            u32 size = get_bounds(self.squares_).size;
+            if (!check_collisions(self.squares_) && size <= old_size) {
+              old_size = size;
+            } else {
+              self.squares_[i].pos[0] -= x_nudge;
+              self.squares_[i].pos[1] -= y_nudge;
+              self.squares_[i].angle -= angle_nudge;
+            }
+          }
+        }
+      }
     }
   }
 
