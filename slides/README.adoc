@@ -4,10 +4,10 @@
 - ruby
 - node.js
 
-- asciidoctor-pdf-maxjax, logger (ruby gems)
+- asciidoctor, asciidoctor-pdf-maxjax, logger (ruby gems)
 [source,sh]
 ----
-gem install asciidoctor-pdf-maxjax logger
+gem install asciidoctor, asciidoctor-pdf-maxjax logger
 ----
 
 - mathjax (npm)
